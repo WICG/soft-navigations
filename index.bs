@@ -52,7 +52,11 @@ urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
 urlPrefix: https://www.w3.org/TR/css-view-transitions-1/
   type: dfn; text: startViewTransition(); url: #dom-document-startviewtransition;
 urlPrefix: https://w3c.github.io/performance-timeline/; spec: PERFORMANCE-TIMELINE
-  type: dfn; text: queue a PerformanceEntry; url: #dfn-queue-a-performanceentry;
+  type: dfn;
+    text: queue a PerformanceEntry; url: #dfn-queue-a-performanceentry;
+    text: increment the current navigation id; url: #dfn-increment-the-current-navigation-id;
+  type: dfn; for: Window;
+    text: current navigation id; url: #dfn-current-navigation-id;
 urlPrefix: https://w3c.github.io/largest-contentful-paint/; spec: LARGEST-CONTENTFUL-PAINT
   type: dfn;
     text: has dispatched scroll event; url: #has-dispatched-scroll-event;
@@ -97,7 +101,8 @@ spec:html; type:dfn; for:/; text:global object;
 spec:dom; type:dfn; text:event;
 spec:dom; type:dfn; for:event; text:type;
 spec:hr-time-3; type:dfn; for:/; text:duration;
-spec:infra; type:dfn; for:/; text:set
+spec:infra; type:dfn; for:/; text:set;
+spec:performance-timeline; type:attribute; text:navigationId
 </pre>
 
 <pre class=biblio>
@@ -165,65 +170,12 @@ the [[PERFORMANCE-TIMELINE]] issue
 Navigation ID {#sec-nav-id}
 ---------------------------
 
-A <dfn export>navigation id</dfn> is a unique identifier assigned to each navigation (both hard and
-soft) within a [=global object=]'s lifetime.
-
-Each {{Window}} has:
- * a <dfn for="Window">current navigation id</dfn>, a [=64-bit unsigned integer=],
-   initially set to the {{Window}}'s [=Window/initial navigation id value=].
- * a <dfn for="Window">navigation count</dfn>, a [=64-bit unsigned integer=], initially 0.
- * a <dfn for="Window">initial navigation id value</dfn>, a [=64-bit unsigned integer=],
-   initially set to a random integer between 100 and 10000.
- * a <dfn for="Window">navigation id increment</dfn>, a [=64-bit unsigned integer=],
-   initially set to a small positive integer chosen by the user agent.
-
-Note: The [=Window/initial navigation id value=] and [=Window/navigation id increment=] are
-used to calculate {{PerformanceEntry/navigationId}} values (see
-[=increment the current navigation id=]).
-This discourages developers from relying on it to count the exact number of navigations or
-assuming it starts at zero.
-User agents are expected not to use shared global navigation values across different {{Window}}
-objects to prevent cross-origin leaks.
-
-<div algorithm="increment the current navigation id">
-  To <dfn>increment the current navigation id</dfn> given a {{Window}} |window|:
-
-  1. Set |window|'s [=Window/navigation count=] to |window|'s
-     [=Window/navigation count=] plus 1.
-  1. Let |newId| be |window|'s [=Window/initial navigation id value=] plus
-     (|window|'s [=Window/navigation count=] times
-     |window|'s [=Window/navigation id increment=]).
-  1. Set |window|'s [=Window/current navigation id=] to |newId|.
-</div>
-
-
-The `PerformanceEntry` extension {#sec-pe-extension}
-----------------------------------------------------
-
-<pre class=idl>
-[Exposed=(Window,Worker)]
-partial interface PerformanceEntry {
-    readonly attribute unsigned long long navigationId;
-};
-</pre>
-
-<div dfn-for="PerformanceEntry">
-  Each {{PerformanceEntry}} has an associated <dfn for="PerformanceEntry">navigation id</dfn>,
-  a [=64-bit unsigned integer=], initially 0.
-
-  The {{navigationId}} attribute's getter must return [=this=]'s [=PerformanceEntry/navigation id=].
-</div>
-
-
-Performance Timeline Integration {#sec-performance-timeline-integration}
-------------------------------------------------------------------------
-
-In [=queue a PerformanceEntry=], after step 1 (initializing the entry), add the following steps:
-
-  1. If |newEntry|'s [=PerformanceEntry/navigation id=] is 0:
-    1. If |global| is a {{Window}} object:
-      1. Set |newEntry|'s [=PerformanceEntry/navigation id=] to
-         |global|'s [=Window/current navigation id=].
+The {{PerformanceEntry/navigationId}} attribute, {{Window}}'s [=Window/current navigation id=], and
+the [=increment the current navigation id=] algorithm are defined in [[PERFORMANCE-TIMELINE]]. When
+this specification [=evaluate soft navigation emission|evaluates soft navigation emission=], it
+calls [=increment the current navigation id=] before [=create a soft navigation entry|creating=]
+the {{PerformanceSoftNavigation}} entry, so that the entry and subsequently created
+{{PerformanceEntry}} objects share the new identifier.
 
 
 Interaction Infrastructure {#sec-infrastructure}
@@ -447,7 +399,6 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
   1. Let |icpEntry| be the result of [=creating an interaction contentful paint entry=] given
      |global|, |interaction context|, |lcpEntry|, and |paint timing info|.
   1. [=queue a performanceentry|Queue=] |icpEntry|.
-  1. Add |icpEntry| to |global|'s [=performance entry buffer=].
   1. If |interaction context|'s [=InteractionContext/first contentful paint=] is null:
     1. Set |interaction context|'s [=InteractionContext/first contentful paint=] to |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/largest contentful paint=] to |icpEntry|.
@@ -685,9 +636,10 @@ conditions:
   1. If |interaction context|'s [=InteractionContext/first URL value=] is null, return.
   1. If |interaction context|'s [=InteractionContext/first contentful paint=] is null, return.
   1. Let |window| be |document|'s [=relevant global object=].
+  1. [=Increment the current navigation id=] given |window|.
   1. Let |entry| be the result of [=creating a soft navigation entry=] given |window| and
      |interaction context|.
-  1. [=Emit a soft navigation entry=] given |window| and |entry|.
+  1. [=Emit a soft navigation entry=] given |entry|.
   1. Set |interaction context|'s [=InteractionContext/emitted=] to true.
 </div>
 
@@ -705,17 +657,14 @@ conditions:
 </div>
 
 <div algorithm>
-  To <dfn>emit a soft navigation entry</dfn> given a {{Window}} |window| and a
-  {{PerformanceSoftNavigation}} |entry|:
+  To <dfn>emit a soft navigation entry</dfn> given a {{PerformanceSoftNavigation}} |entry|:
 
-  1. [=Increment the current navigation id=] given |window|.
   1. [=queue a performanceentry|Queue=] |entry|.
-  1. Add |entry| to |window|'s [=performance entry buffer=].
 </div>
 
-Note: The `navigationId` for this {{PerformanceSoftNavigation}} entry is set automatically as
-part of queuing it to the performance timeline, matching the behavior of other
-{{PerformanceEntry}} types.
+Note: The `navigationId` for this {{PerformanceSoftNavigation}} entry is set automatically when
+it is created, after [=increment the current navigation id=] runs, matching the default behavior of
+other {{PerformanceEntry}} types.
 
 <div algorithm>
   To <dfn>process a same document commit</dfn> given a [=Document=] |document|, [=string=] |url|,
@@ -800,17 +749,6 @@ HTML integration {#sec-html}
   (as defined in [[HTML]]), after the URL is updated, [=process a same document commit=] given the
   [=Document=], the new URL, and the operation type (either "{{NavigationType/push}}" or
   "{{NavigationType/replace}}").
-</div>
-
-### Hard Navigation ### {#sec-html-hard-nav}
-
-When a new {{Window}} is created (e.g., during a "hard" navigation), its
-[=Window/current navigation id=] is initialized as specified in [[#sec-nav-id]].
-
-<div algorithm="additions to Navigation Timing">
-  In [[NAVIGATION-TIMING]], when creating the {{PerformanceNavigationTiming}} entry for the
-  initial navigation, the user agent must set its `navigationId` to the {{Window}}'s
-  [=Window/current navigation id=].
 </div>
 
 
