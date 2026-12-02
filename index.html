@@ -4,9 +4,9 @@
   <title>Soft Navigations and Interaction Contentful Paint</title>
   <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
-  <meta content="Bikeshed version ac92c2f0d, updated Fri Aug 21 16:01:29 2026 -0700" name="generator">
+  <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://wicg.github.io/soft-navigations/" rel="canonical">
-  <meta content="798115c4f4c50df0cc2234d7f3379321f95ed690" name="revision">
+  <meta content="887f74e1c00af5ca58dd7ed2a76d94755e453f7f" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -359,14 +359,17 @@ figure.table figcaption:not(.no-marker)::before {
     height: auto;
     max-height: 500px;
     overflow: auto;
+    margin: 0;
     padding: 0.5em 0.75em;
     font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
     background: var(--dfnpanel-bg);
     color: var(--dfnpanel-text);
     border: outset 0.2em;
     white-space: normal; /* in case it's moved into a pre */
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
-.dfn-panel:not(.on) { display: none; }
 .dfn-panel * { margin: 0; padding: 0; text-indent: 0; }
 .dfn-panel > b { display: block; }
 .dfn-panel a { color: var(--dfnpanel-text); }
@@ -386,6 +389,9 @@ figure.table figcaption:not(.no-marker)::before {
 .dfn-panel.activated {
     display: inline-block;
     position: fixed;
+    position-area: none;
+    top: auto;
+    right: auto;
     left: 8px;
     bottom: 2em;
     margin: 0 auto;
@@ -442,7 +448,8 @@ figure.table figcaption:not(.no-marker)::before {
     opacity: 1;
 }
 
-.dfn-paneled[role="button"] { cursor: help; }
+.dfn-paneled { cursor: help; }
+.dfn-paneled > .dfn-panelbutton { all: unset; }
 
 .highlighted {
     animation: target-fade 3s;
@@ -768,7 +775,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
   <div class="head">
    <h1 class="no-ref p-name" id="title">Soft Navigations and Interaction Contentful Paint</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#CG-DRAFT">Draft Community Group Report</a>,
-    <time class="dt-updated" datetime="2026-08-26">26 August 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-02">2 December 2026</time></p>
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
@@ -820,8 +827,6 @@ A human-readable <a href="http://www.w3.org/community/about/agreements/cla-deed/
      <a href="#sec-timeline-slicing"><span class="secno">2</span> <span class="content">Performance Timeline Slicing</span></a>
      <ol class="toc">
       <li><a href="#sec-nav-id"><span class="secno">2.1</span> <span class="content">Navigation ID</span></a>
-      <li><a href="#sec-pe-extension"><span class="secno">2.2</span> <span class="content">The <code class="highlight">PerformanceEntry</code> extension</span></a>
-      <li><a href="#sec-performance-timeline-integration"><span class="secno">2.3</span> <span class="content">Performance Timeline Integration</span></a>
      </ol>
     <li>
      <a href="#sec-infrastructure"><span class="secno">3</span> <span class="content">Interaction Infrastructure</span></a>
@@ -856,7 +861,6 @@ A human-readable <a href="http://www.w3.org/community/about/agreements/cla-deed/
        <a href="#sec-html"><span class="secno">6.2</span> <span class="content">HTML integration</span></a>
        <ol class="toc">
         <li><a href="#sec-html-history"><span class="secno">6.2.1</span> <span class="content">History</span></a>
-        <li><a href="#sec-html-hard-nav"><span class="secno">6.2.2</span> <span class="content">Hard Navigation</span></a>
        </ol>
       <li><a href="#sec-event-timing-integration"><span class="secno">6.3</span> <span class="content">Event Timing integration</span></a>
       <li><a href="#sec-paint-timing-integration"><span class="secno">6.4</span> <span class="content">Paint Timing integration</span></a>
@@ -914,7 +918,7 @@ to the performance timeline.</p>
 
     <p>To attribute performance metrics (such as event timings, layout shifts, resource loads, or
 long animation frames) to their initiating navigation, the performance timeline is sliced into
-segments using a <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid">navigationId</a></code> attribute on <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry">PerformanceEntry</a></code>.</p>
+segments using a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid">navigationId</a></code> attribute on <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry">PerformanceEntry</a></code>.</p>
     <p>Determining the exact slice point for a transition that spans time is complex. To ensure
 consistent attribution, this specification adopts a model where the timeline is not sliced
 immediately upon every URL modification; instead, the transition is deferred until a
@@ -924,75 +928,12 @@ the <a data-link-type="biblio" href="#biblio-performance-timeline" title="Perfor
 <a href="https://github.com/w3c/performance-timeline/issues/182#issuecomment-4460611895">comment</a>.</p>
    </div>
    <h3 class="heading settled" data-level="2.1" id="sec-nav-id"><span class="secno">2.1. </span><span class="content">Navigation ID</span><a class="self-link" href="#sec-nav-id"></a></h3>
-   <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="navigation-id">navigation id</dfn> is a unique identifier assigned to each navigation (both hard and
-soft) within a <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#global-object" id="ref-for-global-object">global object</a>’s lifetime.</p>
-   <p>Each <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window">Window</a></code> has:</p>
-   <ul>
-    <li data-md>
-     <p>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-noexport id="window-current-navigation-id">current navigation id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer">64-bit unsigned integer</a>,
- initially set to the <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window①">Window</a></code>’s <a data-link-type="dfn" href="#window-initial-navigation-id-value" id="ref-for-window-initial-navigation-id-value">initial navigation id value</a>.</p>
-    <li data-md>
-     <p>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-noexport id="window-navigation-count">navigation count</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer①">64-bit unsigned integer</a>, initially 0.</p>
-    <li data-md>
-     <p>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-noexport id="window-initial-navigation-id-value">initial navigation id value</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer②">64-bit unsigned integer</a>,
- initially set to a random integer between 100 and 10000.</p>
-    <li data-md>
-     <p>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-noexport id="window-navigation-id-increment">navigation id increment</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer③">64-bit unsigned integer</a>,
- initially set to a small positive integer chosen by the user agent.</p>
-   </ul>
-   <p class="note" role="note"><span class="marker">Note:</span> The <a data-link-type="dfn" href="#window-initial-navigation-id-value" id="ref-for-window-initial-navigation-id-value①">initial navigation id value</a> and <a data-link-type="dfn" href="#window-navigation-id-increment" id="ref-for-window-navigation-id-increment">navigation id increment</a> are
-used to calculate <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid①">navigationId</a></code> values (see
-<a data-link-type="dfn" href="#increment-the-current-navigation-id" id="ref-for-increment-the-current-navigation-id">increment the current navigation id</a>).
-This discourages developers from relying on it to count the exact number of navigations or
-assuming it starts at zero.
-User agents are expected not to use shared global navigation values across different <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window②">Window</a></code>
-objects to prevent cross-origin leaks.</p>
-   <div class="algorithm" data-algorithm="increment the current navigation id">
-    
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="increment-the-current-navigation-id">increment the current navigation id</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window③">Window</a></code> <var>window</var>:
-
-
-    <ol>
-     <li data-md>
-      <p>Set <var>window</var>’s <a data-link-type="dfn" href="#window-navigation-count" id="ref-for-window-navigation-count">navigation count</a> to <var>window</var>’s
- <a data-link-type="dfn" href="#window-navigation-count" id="ref-for-window-navigation-count①">navigation count</a> plus 1.</p>
-     <li data-md>
-      <p>Let <var>newId</var> be <var>window</var>’s <a data-link-type="dfn" href="#window-initial-navigation-id-value" id="ref-for-window-initial-navigation-id-value②">initial navigation id value</a> plus
- (<var>window</var>’s <a data-link-type="dfn" href="#window-navigation-count" id="ref-for-window-navigation-count②">navigation count</a> times
- <var>window</var>’s <a data-link-type="dfn" href="#window-navigation-id-increment" id="ref-for-window-navigation-id-increment①">navigation id increment</a>).</p>
-     <li data-md>
-      <p>Set <var>window</var>’s <a data-link-type="dfn" href="#window-current-navigation-id" id="ref-for-window-current-navigation-id">current navigation id</a> to <var>newId</var>.</p>
-    </ol>
-   </div>
-   <h3 class="heading settled" data-level="2.2" id="sec-pe-extension"><span class="secno">2.2. </span><span class="content">The <code class="highlight">PerformanceEntry</code> extension</span><a class="self-link" href="#sec-pe-extension"></a></h3>
-<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed"><c- g>Exposed</c-></a>=(<c- n>Window</c->,<c- n>Worker</c->)]
-<c- b>partial</c-> <c- b>interface</c-> <a class="idl-code" data-link-type="interface" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry①"><c- g>PerformanceEntry</c-></a> {
-    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceEntry" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-performanceentry-navigationid"><code class="highlight"><c- g>navigationId</c-></code></dfn>;
-};
-</pre>
-   <div>
-    
-  Each <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry②">PerformanceEntry</a></code> has an associated <dfn class="dfn-paneled" data-dfn-for="PerformanceEntry" data-dfn-type="dfn" data-noexport id="performanceentry-navigation-id">navigation id</dfn>,
-  a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer④">64-bit unsigned integer</a>, initially 0.
-
-
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid②">navigationId</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this">this</a>’s <a data-link-type="dfn" href="#performanceentry-navigation-id" id="ref-for-performanceentry-navigation-id">navigation id</a>.</p>
-   </div>
-   <h3 class="heading settled" data-level="2.3" id="sec-performance-timeline-integration"><span class="secno">2.3. </span><span class="content">Performance Timeline Integration</span><a class="self-link" href="#sec-performance-timeline-integration"></a></h3>
-   <p>In <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry">queue a PerformanceEntry</a>, after step 1 (initializing the entry), add the following steps:</p>
-   <ol>
-    <li data-md>
-     <p>If <var>newEntry</var>’s <a data-link-type="dfn" href="#performanceentry-navigation-id" id="ref-for-performanceentry-navigation-id①">navigation id</a> is 0:</p>
-     <ol>
-      <li data-md>
-       <p>If <var>global</var> is a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window④">Window</a></code> object:</p>
-       <ol>
-        <li data-md>
-         <p>Set <var>newEntry</var>’s <a data-link-type="dfn" href="#performanceentry-navigation-id" id="ref-for-performanceentry-navigation-id②">navigation id</a> to
- <var>global</var>’s <a data-link-type="dfn" href="#window-current-navigation-id" id="ref-for-window-current-navigation-id①">current navigation id</a>.</p>
-       </ol>
-     </ol>
-   </ol>
+   <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid①">navigationId</a></code> attribute, <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window">Window</a></code>’s <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id">current navigation id</a>, and
+the <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id" id="ref-for-dfn-increment-the-current-navigation-id">increment the current navigation id</a> algorithm are defined in <a data-link-type="biblio" href="#biblio-performance-timeline" title="Performance Timeline">[PERFORMANCE-TIMELINE]</a>. When
+this specification <a data-link-type="dfn" href="#evaluate-soft-navigation-emission" id="ref-for-evaluate-soft-navigation-emission">evaluates soft navigation emission</a>, it
+calls <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id" id="ref-for-dfn-increment-the-current-navigation-id①">increment the current navigation id</a> before <a data-link-type="dfn" href="#create-a-soft-navigation-entry" id="ref-for-create-a-soft-navigation-entry">creating</a>
+the <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation">PerformanceSoftNavigation</a></code> entry, so that the entry and subsequently created
+<code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry①">PerformanceEntry</a></code> objects share the new identifier.</p>
    <h2 class="heading settled" data-level="3" id="sec-infrastructure"><span class="secno">3. </span><span class="content">Interaction Infrastructure</span><a class="self-link" href="#sec-infrastructure"></a></h2>
    <h3 class="heading settled" data-level="3.1" id="sec-interaction-context-intro"><span class="secno">3.1. </span><span class="content">Interaction Context Intro</span><a class="self-link" href="#sec-interaction-context-intro"></a></h3>
    <div class="non-normative">
@@ -1023,7 +964,7 @@ running.</p>
 
     <ul>
      <li data-md>
-      <p><dfn class="dfn-paneled" data-dfn-for="InteractionContext" data-dfn-type="dfn" data-noexport id="interactioncontext-id">id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer⑤">64-bit unsigned integer</a> respresenting the <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid">interactionId</a></code>
+      <p><dfn class="dfn-paneled" data-dfn-for="InteractionContext" data-dfn-type="dfn" data-noexport id="interactioncontext-id">id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer">64-bit unsigned integer</a> respresenting the <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid">interactionId</a></code>
 associated with this context.</p>
      <li data-md>
       <p><dfn class="dfn-paneled" data-dfn-for="InteractionContext" data-dfn-type="dfn" data-noexport id="interactioncontext-context-document">context document</dfn>, a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document">Document</a>.</p>
@@ -1056,7 +997,7 @@ or null, initially null.</p>
 interaction context to provide a more complete history of the navigation. The <strong>last URL value</strong> is
 tracked internally to ensure accurate attribution of effects back to the final state of the
 interaction, even if only the <strong>first URL value</strong> is currently exposed in the
-<code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation">PerformanceSoftNavigation</a></code>’s name.</p>
+<code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation①">PerformanceSoftNavigation</a></code>’s name.</p>
    <h3 class="heading settled" data-level="3.3" id="sec-infra-algos"><span class="secno">3.3. </span><span class="content">Infrastructure Algorithms</span><a class="self-link" href="#sec-infra-algos"></a></h3>
    <div class="algorithm" data-algorithm="get the current interaction context">
     
@@ -1182,10 +1123,10 @@ interaction, even if only the <strong>first URL value</strong> is currently expo
    </div>
    <h2 class="heading settled" data-level="4" id="sec-interaction-contentful-paint"><span class="secno">4. </span><span class="content">Interaction Contentful Paints</span><a class="self-link" href="#sec-interaction-contentful-paint"></a></h2>
    <h3 class="heading settled" data-level="4.1" id="sec-interaction-contentful-paint-interface"><span class="secno">4.1. </span><span class="content">The <code class="highlight">InteractionContentfulPaint</code> interface</span><a class="self-link" href="#sec-interaction-contentful-paint-interface"></a></h3>
-<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed①"><c- g>Exposed</c-></a>=<c- n>Window</c->]
-<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="interactioncontentfulpaint"><code class="highlight"><c- g>InteractionContentfulPaint</c-></code></dfn> : <a data-link-type="idl-name" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry③"><c- n>PerformanceEntry</c-></a> {
+<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->]
+<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="interactioncontentfulpaint"><code class="highlight"><c- g>InteractionContentfulPaint</c-></code></dfn> : <a data-link-type="idl-name" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry②"><c- n>PerformanceEntry</c-></a> {
     <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint"><c- n>LargestContentfulPaint</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="InteractionContentfulPaint" data-dfn-type="attribute" data-export data-readonly data-type="LargestContentfulPaint" id="dom-interactioncontentfulpaint-largestcontentfulpaint"><code class="highlight"><c- g>largestContentfulPaint</c-></code></dfn>;
-    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long①"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="InteractionContentfulPaint" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-interactioncontentfulpaint-interactionid"><code class="highlight"><c- g>interactionId</c-></code></dfn>;
+    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="InteractionContentfulPaint" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-interactioncontentfulpaint-interactionid"><code class="highlight"><c- g>interactionId</c-></code></dfn>;
 
     [<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Default" id="ref-for-Default"><c- g>Default</c-></a>] <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-object" id="ref-for-idl-object"><c- b>object</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="InteractionContentfulPaint" data-dfn-type="method" data-export data-lt="toJSON()" id="dom-interactioncontentfulpaint-tojson"><code class="highlight"><c- g>toJSON</c-></code></dfn>();
 };
@@ -1202,16 +1143,16 @@ interaction, even if only the <strong>first URL value</strong> is currently expo
      <li data-md>
       <p>An associated <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info">paint timing info</a>.</p>
     </ul>
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-largestcontentfulpaint" id="ref-for-dom-interactioncontentfulpaint-largestcontentfulpaint">largestContentfulPaint</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-largestcontentfulpaint" id="ref-for-dom-interactioncontentfulpaint-largestcontentfulpaint">largestContentfulPaint</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this">this</a>’s
 <a data-link-type="dfn" href="#interactioncontentfulpaint-largest-contentful-paint" id="ref-for-interactioncontentfulpaint-largest-contentful-paint">largest contentful paint</a>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-interactionid" id="ref-for-dom-interactioncontentfulpaint-interactionid">interactionId</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-interactionid" id="ref-for-dom-interactioncontentfulpaint-interactionid">interactionId</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①">this</a>’s
 <a data-link-type="dfn" href="#interactioncontentfulpaint-context" id="ref-for-interactioncontentfulpaint-context">context</a>’s <a data-link-type="dfn" href="#interactioncontext-id" id="ref-for-interactioncontext-id①">id</a>.</p>
     <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-name" id="ref-for-dom-performanceentry-name">name</a></code> attribute’s getter must return the empty string.</p>
     <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-entrytype" id="ref-for-dom-performanceentry-entrytype">entryType</a></code> attribute’s getter must return <code class="highlight"><c- u>"interaction-contentful-paint"</c-></code>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime①">startTime</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this③">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime①">startTime</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②">this</a>’s
 <a data-link-type="dfn" href="#interactioncontentfulpaint-context" id="ref-for-interactioncontentfulpaint-context①">context</a>’s <a data-link-type="dfn" href="#interactioncontext-start-time" id="ref-for-interactioncontext-start-time①">start time</a>.</p>
     <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-duration" id="ref-for-dom-performanceentry-duration">duration</a></code> attribute’s getter must return the difference between the
-<a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#default-paint-timestamp" id="ref-for-default-paint-timestamp">default paint timestamp</a> for <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④">this</a>’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info①">paint timing info</a> and <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑤">this</a>’s
+<a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#default-paint-timestamp" id="ref-for-default-paint-timestamp">default paint timestamp</a> for <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this③">this</a>’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info①">paint timing info</a> and <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④">this</a>’s
 <a data-link-type="dfn" href="#interactioncontentfulpaint-context" id="ref-for-interactioncontentfulpaint-context②">context</a>’s <a data-link-type="dfn" href="#interactioncontext-start-time" id="ref-for-interactioncontext-start-time②">start time</a>.</p>
     <p>When <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-tojson" id="ref-for-dom-interactioncontentfulpaint-tojson">toJSON()</a></code> is called, run <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#default-tojson-steps" id="ref-for-default-tojson-steps">default toJSON steps</a>.</p>
     <p class="note" role="note"><span class="marker">Note:</span> While the entry dynamically queries static interaction properties (like <code class="highlight">interactionId</code> and
@@ -1222,7 +1163,7 @@ ensure these metrics reflect the exact state of that visual update.</p>
    <h3 class="heading settled" data-level="4.2" id="sec-interaction-contentful-paint-algos"><span class="secno">4.2. </span><span class="content">Interaction Contentful Paint Algorithms</span><a class="self-link" href="#sec-interaction-contentful-paint-algos"></a></h3>
    <div class="algorithm" data-algorithm="create an interaction contentful paint entry">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-an-interaction-contentful-paint-entry">create an interaction contentful paint entry</dfn>, given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑤">Window</a></code> <var>window</var>, an
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-an-interaction-contentful-paint-entry">create an interaction contentful paint entry</dfn>, given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window①">Window</a></code> <var>window</var>, an
   <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext③">InteractionContext</a> <var>interaction context</var>, a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint③">LargestContentfulPaint</a></code> <var>lcpEntry</var>, and a
   <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info③">paint timing info</a> <var>paintTimingInfo</var>:
 
@@ -1268,9 +1209,7 @@ ensure these metrics reflect the exact state of that visual update.</p>
       <p>Let <var>icpEntry</var> be the result of <a data-link-type="dfn" href="#create-an-interaction-contentful-paint-entry" id="ref-for-create-an-interaction-contentful-paint-entry">creating an interaction contentful paint entry</a> given
  <var>global</var>, <var>interaction context</var>, <var>lcpEntry</var>, and <var>paint timing info</var>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry①">Queue</a> <var>icpEntry</var>.</p>
-     <li data-md>
-      <p>Add <var>icpEntry</var> to <var>global</var>’s <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#performance-entry-buffer" id="ref-for-performance-entry-buffer">performance entry buffer</a>.</p>
+      <p><a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry">Queue</a> <var>icpEntry</var>.</p>
      <li data-md>
       <p>If <var>interaction context</var>’s <a data-link-type="dfn" href="#interactioncontext-first-contentful-paint" id="ref-for-interactioncontext-first-contentful-paint">first contentful paint</a> is null:</p>
       <ol>
@@ -1346,7 +1285,7 @@ allows developers to monitor rendering updates for all interactions.</p>
           <p><a data-link-type="dfn" href="#process-a-new-attributed-contentful-paint-candidate" id="ref-for-process-a-new-attributed-contentful-paint-candidate">Process a new attributed contentful paint candidate</a> given <var>newCandidate</var>, <var>document</var>,
  and <var>interaction context</var>, and <var>paintTimingInfo</var>.</p>
          <li data-md>
-          <p><a data-link-type="dfn" href="#evaluate-soft-navigation-emission" id="ref-for-evaluate-soft-navigation-emission">Evaluate soft navigation emission</a> given <var>document</var> and <var>interaction context</var>.</p>
+          <p><a data-link-type="dfn" href="#evaluate-soft-navigation-emission" id="ref-for-evaluate-soft-navigation-emission①">Evaluate soft navigation emission</a> given <var>document</var> and <var>interaction context</var>.</p>
         </ol>
       </ol>
     </ol>
@@ -1361,7 +1300,7 @@ allows developers to monitor rendering updates for all interactions.</p>
      <li data-md>
       <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑤">InteractionContext</a>, initially null.</p>
      <li data-md>
-      <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-modification-id">modification id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer⑥">64-bit unsigned integer</a>, initially 0.</p>
+      <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-modification-id">modification id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer①">64-bit unsigned integer</a>, initially 0.</p>
     </ul>
    </div>
    <p><br></p>
@@ -1523,38 +1462,38 @@ interaction.  Furthermore, we could expose other useful information that Contain
 e.g. the aggregated total painted area of containers for each interaction.</p>
    <h2 class="heading settled" data-level="5" id="sec-soft-navs"><span class="secno">5. </span><span class="content">Soft Navigations</span><a class="self-link" href="#sec-soft-navs"></a></h2>
    <h3 class="heading settled" data-level="5.1" id="sec-interface"><span class="secno">5.1. </span><span class="content">The <code class="highlight">PerformanceSoftNavigation</code> interface</span><a class="self-link" href="#sec-interface"></a></h3>
-<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed②"><c- g>Exposed</c-></a>=<c- n>Window</c->]
-<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="performancesoftnavigation"><code class="highlight"><c- g>PerformanceSoftNavigation</c-></code></dfn> : <a data-link-type="idl-name" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry④"><c- n>PerformanceEntry</c-></a> {
+<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed①"><c- g>Exposed</c-></a>=<c- n>Window</c->]
+<c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="performancesoftnavigation"><code class="highlight"><c- g>PerformanceSoftNavigation</c-></code></dfn> : <a data-link-type="idl-name" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry③"><c- n>PerformanceEntry</c-></a> {
     <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype" id="ref-for-navigationtype①"><c- n>NavigationType</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="attribute" data-export data-readonly data-type="NavigationType" id="dom-performancesoftnavigation-navigationtype"><code class="highlight"><c- g>navigationType</c-></code></dfn>;
-    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long②"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-performancesoftnavigation-interactionid"><code class="highlight"><c- g>interactionId</c-></code></dfn>;
+    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long①"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-performancesoftnavigation-interactionid"><code class="highlight"><c- g>interactionId</c-></code></dfn>;
     <a data-link-type="idl-name" href="#interactioncontentfulpaint" id="ref-for-interactioncontentfulpaint⑤"><c- n>InteractionContentfulPaint</c-></a>? <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="method" data-export data-lt="getLargestInteractionContentfulPaint()" id="dom-performancesoftnavigation-getlargestinteractioncontentfulpaint"><code class="highlight"><c- g>getLargestInteractionContentfulPaint</c-></code></dfn>();
 
     [<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Default" id="ref-for-Default①"><c- g>Default</c-></a>] <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-object" id="ref-for-idl-object①"><c- b>object</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="method" data-export data-lt="toJSON()" id="dom-performancesoftnavigation-tojson"><code class="highlight"><c- g>toJSON</c-></code></dfn>();
 };
 
-<a data-link-type="idl-name" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation①"><c- n>PerformanceSoftNavigation</c-></a> <c- b>includes</c-> <a data-link-type="idl-name" href="https://w3c.github.io/paint-timing/#paint-timing-mixin" id="ref-for-paint-timing-mixin①"><c- n>PaintTimingMixin</c-></a>;
+<a data-link-type="idl-name" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation②"><c- n>PerformanceSoftNavigation</c-></a> <c- b>includes</c-> <a data-link-type="idl-name" href="https://w3c.github.io/paint-timing/#paint-timing-mixin" id="ref-for-paint-timing-mixin①"><c- n>PaintTimingMixin</c-></a>;
 </pre>
    <div>
-    <p>Each <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation②">PerformanceSoftNavigation</a></code> has:</p>
+    <p>Each <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation③">PerformanceSoftNavigation</a></code> has:</p>
     <ul>
      <li data-md>
       <p>An associated <dfn class="dfn-paneled" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="dfn" data-noexport id="performancesoftnavigation-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑥">InteractionContext</a>.</p>
      <li data-md>
       <p>An associated <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info⑧">paint timing info</a>.</p>
     </ul>
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-navigationtype" id="ref-for-dom-performancesoftnavigation-navigationtype">navigationType</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑥">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-navigationtype" id="ref-for-dom-performancesoftnavigation-navigationtype">navigationType</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑤">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context">context</a>’s <a data-link-type="dfn" href="#interactioncontext-navigation-type" id="ref-for-interactioncontext-navigation-type">navigation type</a>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-interactionid" id="ref-for-dom-performancesoftnavigation-interactionid">interactionId</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑦">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-interactionid" id="ref-for-dom-performancesoftnavigation-interactionid">interactionId</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑥">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context①">context</a>’s <a data-link-type="dfn" href="#interactioncontext-id" id="ref-for-interactioncontext-id②">id</a>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-getlargestinteractioncontentfulpaint" id="ref-for-dom-performancesoftnavigation-getlargestinteractioncontentfulpaint">getLargestInteractionContentfulPaint()</a></code> method must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑧">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-getlargestinteractioncontentfulpaint" id="ref-for-dom-performancesoftnavigation-getlargestinteractioncontentfulpaint">getLargestInteractionContentfulPaint()</a></code> method must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑦">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context②">context</a>’s <a data-link-type="dfn" href="#interactioncontext-largest-contentful-paint" id="ref-for-interactioncontext-largest-contentful-paint①">largest contentful paint</a>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-name" id="ref-for-dom-performanceentry-name①">name</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑨">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-name" id="ref-for-dom-performanceentry-name①">name</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑧">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context③">context</a>’s <a data-link-type="dfn" href="#interactioncontext-first-url-value" id="ref-for-interactioncontext-first-url-value">first URL value</a>.</p>
     <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-entrytype" id="ref-for-dom-performanceentry-entrytype①">entryType</a></code> attribute’s getter must return <code class="highlight"><c- u>"soft-navigation"</c-></code>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime②">startTime</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⓪">this</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime②">startTime</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑨">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context④">context</a>’s <a data-link-type="dfn" href="#interactioncontext-start-time" id="ref-for-interactioncontext-start-time③">start time</a>.</p>
-    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-duration" id="ref-for-dom-performanceentry-duration①">duration</a></code> attribute’s getter must return the difference between <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①①">this</a>’s
-<code class="idl"><a data-link-type="idl" href="https://w3c.github.io/paint-timing/#dom-painttimingmixin-presentationtime" id="ref-for-dom-painttimingmixin-presentationtime">presentationTime</a></code> and <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①②">this</a>’s <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context⑤">context</a>’s
+    <p>The <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#dom-performanceentry-duration" id="ref-for-dom-performanceentry-duration①">duration</a></code> attribute’s getter must return the difference between <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⓪">this</a>’s
+<code class="idl"><a data-link-type="idl" href="https://w3c.github.io/paint-timing/#dom-painttimingmixin-presentationtime" id="ref-for-dom-painttimingmixin-presentationtime">presentationTime</a></code> and <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①①">this</a>’s <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context⑤">context</a>’s
 <a data-link-type="dfn" href="#interactioncontext-start-time" id="ref-for-interactioncontext-start-time④">start time</a> at the time of emission.</p>
     <p>When <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-tojson" id="ref-for-dom-performancesoftnavigation-tojson">toJSON()</a></code> is called, run <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#default-tojson-steps" id="ref-for-default-tojson-steps①">default toJSON steps</a>.</p>
    </div>
@@ -1599,23 +1538,25 @@ conditions:</p>
      <li data-md>
       <p>Let <var>window</var> be <var>document</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global③">relevant global object</a>.</p>
      <li data-md>
-      <p>Let <var>entry</var> be the result of <a data-link-type="dfn" href="#create-a-soft-navigation-entry" id="ref-for-create-a-soft-navigation-entry">creating a soft navigation entry</a> given <var>window</var> and
+      <p><a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id" id="ref-for-dfn-increment-the-current-navigation-id②">Increment the current navigation id</a> given <var>window</var>.</p>
+     <li data-md>
+      <p>Let <var>entry</var> be the result of <a data-link-type="dfn" href="#create-a-soft-navigation-entry" id="ref-for-create-a-soft-navigation-entry①">creating a soft navigation entry</a> given <var>window</var> and
  <var>interaction context</var>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="#emit-a-soft-navigation-entry" id="ref-for-emit-a-soft-navigation-entry">Emit a soft navigation entry</a> given <var>window</var> and <var>entry</var>.</p>
+      <p><a data-link-type="dfn" href="#emit-a-soft-navigation-entry" id="ref-for-emit-a-soft-navigation-entry">Emit a soft navigation entry</a> given <var>entry</var>.</p>
      <li data-md>
       <p>Set <var>interaction context</var>’s <a data-link-type="dfn" href="#interactioncontext-emitted" id="ref-for-interactioncontext-emitted①">emitted</a> to true.</p>
     </ol>
    </div>
    <div class="algorithm" data-algorithm="create a soft navigation entry">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-a-soft-navigation-entry">create a soft navigation entry</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑥">Window</a></code> <var>window</var>, and an
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-a-soft-navigation-entry">create a soft navigation entry</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window②">Window</a></code> <var>window</var>, and an
   <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⓪">InteractionContext</a> <var>interaction context</var>:
 
 
     <ol>
      <li data-md>
-      <p>Let <var>entry</var> be a new <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation③">PerformanceSoftNavigation</a></code> object in <var>window</var>’s
+      <p>Let <var>entry</var> be a new <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation④">PerformanceSoftNavigation</a></code> object in <var>window</var>’s
  <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm" id="ref-for-concept-global-object-realm①">realm</a>.</p>
      <li data-md>
       <p>Set <var>entry</var>’s <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context⑥">context</a> to <var>interaction context</var>.</p>
@@ -1631,22 +1572,17 @@ conditions:</p>
    </div>
    <div class="algorithm" data-algorithm="emit a soft navigation entry">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="emit-a-soft-navigation-entry">emit a soft navigation entry</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑦">Window</a></code> <var>window</var> and a
-  <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation④">PerformanceSoftNavigation</a></code> <var>entry</var>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="emit-a-soft-navigation-entry">emit a soft navigation entry</dfn> given a <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation⑤">PerformanceSoftNavigation</a></code> <var>entry</var>:
 
 
     <ol>
      <li data-md>
-      <p><a data-link-type="dfn" href="#increment-the-current-navigation-id" id="ref-for-increment-the-current-navigation-id①">Increment the current navigation id</a> given <var>window</var>.</p>
-     <li data-md>
-      <p><a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry②">Queue</a> <var>entry</var>.</p>
-     <li data-md>
-      <p>Add <var>entry</var> to <var>window</var>’s <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#performance-entry-buffer" id="ref-for-performance-entry-buffer①">performance entry buffer</a>.</p>
+      <p><a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry①">Queue</a> <var>entry</var>.</p>
     </ol>
    </div>
-   <p class="note" role="note"><span class="marker">Note:</span> The <code class="highlight">navigationId</code> for this <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation⑤">PerformanceSoftNavigation</a></code> entry is set automatically as
-part of queuing it to the performance timeline, matching the behavior of other
-<code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry⑤">PerformanceEntry</a></code> types.</p>
+   <p class="note" role="note"><span class="marker">Note:</span> The <code class="highlight">navigationId</code> for this <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation⑥">PerformanceSoftNavigation</a></code> entry is set automatically when
+it is created, after <a data-link-type="dfn" href="https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id" id="ref-for-dfn-increment-the-current-navigation-id③">increment the current navigation id</a> runs, matching the default behavior of
+other <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/performance-timeline/#performanceentry" id="ref-for-performanceentry④">PerformanceEntry</a></code> types.</p>
    <div class="algorithm" data-algorithm="process a same document commit">
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="process-a-same-document-commit">process a same document commit</dfn> given a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document⑦">Document</a> <var>document</var>, <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#string" id="ref-for-string">string</a> <var>url</var>,
@@ -1677,7 +1613,7 @@ part of queuing it to the performance timeline, matching the behavior of other
      <li data-md>
       <p>Set <var>document</var>’s <a data-link-type="dfn" href="#document-active-soft-navigation-candidate" id="ref-for-document-active-soft-navigation-candidate①">active soft navigation candidate</a> to <var>interaction context</var>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="#evaluate-soft-navigation-emission" id="ref-for-evaluate-soft-navigation-emission①">Evaluate soft navigation emission</a> given <var>document</var> and <var>interaction context</var>.</p>
+      <p><a data-link-type="dfn" href="#evaluate-soft-navigation-emission" id="ref-for-evaluate-soft-navigation-emission②">Evaluate soft navigation emission</a> given <var>document</var> and <var>interaction context</var>.</p>
     </ol>
    </div>
    <h2 class="heading settled" data-level="6" id="sec-integrations"><span class="secno">6. </span><span class="content">Specification Integrations</span><a class="self-link" href="#sec-integrations"></a></h2>
@@ -1688,7 +1624,7 @@ initially empty.</p>
    <p>Each <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document⑨">document</a> has an <dfn class="dfn-paneled" data-dfn-for="document" data-dfn-type="dfn" data-noexport id="document-active-soft-navigation-candidate">active soft navigation candidate</dfn>, an
 <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①①">InteractionContext</a> or null, initially null.</p>
    <p>Each <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document①⓪">document</a> has a <dfn class="dfn-paneled" data-dfn-for="document" data-dfn-type="dfn" data-noexport id="document-current-modification-generation-id">current modification generation id</dfn>, a
-<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer⑦">64-bit unsigned integer</a> initilized to 0.</p>
+<a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer②">64-bit unsigned integer</a> initilized to 0.</p>
    <p class="note" role="note"><span class="marker">Note:</span> The <a data-link-type="dfn" href="#document-current-modification-generation-id" id="ref-for-document-current-modification-generation-id③">current modification generation id</a> changes when a relevant DOM modification
 occurs with a different <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①②">InteractionContext</a> from the previous modification. This allows grouping
 together related modifications, which enables comparing <a data-link-type="dfn" href="#interactionpainttimingnodestate-interactionpainttimingnodestate" id="ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate④">InteractionPaintTimingNodeState</a> objects
@@ -1735,14 +1671,6 @@ initially false.</p>
   <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document①⑥">Document</a>, the new URL, and the operation type (either "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push" id="ref-for-dom-navigationtype-push">push</a></code>" or
   "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace" id="ref-for-dom-navigationtype-replace">replace</a></code>").
 </div>
-   <h4 class="heading settled" data-level="6.2.2" id="sec-html-hard-nav"><span class="secno">6.2.2. </span><span class="content">Hard Navigation</span><a class="self-link" href="#sec-html-hard-nav"></a></h4>
-   <p>When a new <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑧">Window</a></code> is created (e.g., during a "hard" navigation), its
-<a data-link-type="dfn" href="#window-current-navigation-id" id="ref-for-window-current-navigation-id②">current navigation id</a> is initialized as specified in <a href="#sec-nav-id">§ 2.1 Navigation ID</a>.</p>
-   <div class="algorithm" data-algorithm="additions to Navigation Timing">
-  In <a data-link-type="biblio" href="#biblio-navigation-timing" title="Navigation Timing">[NAVIGATION-TIMING]</a>, when creating the <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/navigation-timing/#performancenavigationtiming" id="ref-for-performancenavigationtiming">PerformanceNavigationTiming</a></code> entry for the
-  initial navigation, the user agent must set its <code class="highlight">navigationId</code> to the <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑨">Window</a></code>’s
-  <a data-link-type="dfn" href="#window-current-navigation-id" id="ref-for-window-current-navigation-id③">current navigation id</a>.
-</div>
    <h3 class="heading settled" data-level="6.3" id="sec-event-timing-integration"><span class="secno">6.3. </span><span class="content">Event Timing integration</span><a class="self-link" href="#sec-event-timing-integration"></a></h3>
    <p>This specification extends the <a data-link-type="biblio" href="#biblio-event-timing" title="Event Timing API">[EVENT-TIMING]</a> definition of interactions to include additional
 event types that are relevant for modern web applications and Single Page Applications.</p>
@@ -1781,7 +1709,7 @@ counter, while <a data-link-type="biblio" href="#biblio-event-timing" title="Eve
 to be resolved in future versions of both specifications.</p>
    <div class="algorithm" data-algorithm="get the next interactionId">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-next-interactionid">get the next interactionId</dfn> for a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window①⓪">Window</a></code> <var>window</var>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-next-interactionid">get the next interactionId</dfn> for a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window③">Window</a></code> <var>window</var>:
 
 
     <ol>
@@ -1914,7 +1842,7 @@ handles such overlapping interactions through the following model:</p>
  the moment it triggers its first same-document URL modification. If a subsequent interaction
  modification occurs, it preempts the previous one and becomes the new candidate.</p>
      <li data-md>
-      <p><strong>Emission Validation</strong>: A <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation⑥">PerformanceSoftNavigation</a></code> is only emitted for the interaction
+      <p><strong>Emission Validation</strong>: A <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation⑦">PerformanceSoftNavigation</a></code> is only emitted for the interaction
  context that is the <a data-link-type="dfn" href="#document-active-soft-navigation-candidate" id="ref-for-document-active-soft-navigation-candidate④">active soft navigation candidate</a> at the moment the emission
  criteria (URL change + contentful paint) are met. This ensures that soft navigation reporting
  remains consistent with the document’s current visual and navigation state.</p>
@@ -1943,7 +1871,6 @@ handles such overlapping interactions through the following model:</p>
    <li><a href="#create-a-soft-navigation-entry">create a soft navigation entry</a><span>, in § 5.2</span>
    <li><a href="#interactioncontext-current-largest-contentful-paint-candidate">current largest contentful paint candidate</a><span>, in § 3.2</span>
    <li><a href="#document-current-modification-generation-id">current modification generation id</a><span>, in § 6.1.1</span>
-   <li><a href="#window-current-navigation-id">current navigation id</a><span>, in § 2.1</span>
    <li><a href="#emit-a-soft-navigation-entry">emit a soft navigation entry</a><span>, in § 5.2</span>
    <li><a href="#interactioncontext-emitted">emitted</a><span>, in § 3.2</span>
    <li><a href="#evaluate-soft-navigation-emission">evaluate soft navigation emission</a><span>, in § 5.2</span>
@@ -1959,8 +1886,6 @@ handles such overlapping interactions through the following model:</p>
    <li><a href="#get-the-next-interactionid">get the next interactionId</a><span>, in § 6.3</span>
    <li><a href="#get-the-paint-attribution-interaction-context">get the paint attribution interaction context</a><span>, in § 4.3</span>
    <li><a href="#interactioncontext-id">id</a><span>, in § 3.2</span>
-   <li><a href="#increment-the-current-navigation-id">increment the current navigation id</a><span>, in § 2.1</span>
-   <li><a href="#window-initial-navigation-id-value">initial navigation id value</a><span>, in § 2.1</span>
    <li><a href="#interactioncontentfulpaint">InteractionContentfulPaint</a><span>, in § 4.1</span>
    <li><a href="#interactioncontext-interactioncontext">InteractionContext</a><span>, in § 3.2</span>
    <li>
@@ -1984,15 +1909,6 @@ handles such overlapping interactions through the following model:</p>
    <li><a href="#document-marked-node-state">marked node state</a><span>, in § 6.1.1</span>
    <li><a href="#interactionpainttimingnodestate-modification-id">modification id</a><span>, in § 4.3</span>
    <li><a href="#more-recent-than">more recent than</a><span>, in § 4.3</span>
-   <li><a href="#window-navigation-count">navigation count</a><span>, in § 2.1</span>
-   <li>
-    navigation id
-    <ul>
-     <li><a href="#navigation-id">definition of</a><span>, in § 2.1</span>
-     <li><a href="#performanceentry-navigation-id">dfn for PerformanceEntry</a><span>, in § 2.2</span>
-    </ul>
-   <li><a href="#dom-performanceentry-navigationid">navigationId</a><span>, in § 2.2</span>
-   <li><a href="#window-navigation-id-increment">navigation id increment</a><span>, in § 2.1</span>
    <li><a href="#interactioncontext-navigation-type">navigation type</a><span>, in § 3.2</span>
    <li><a href="#dom-performancesoftnavigation-navigationtype">navigationType</a><span>, in § 5.1</span>
    <li><a href="#performancesoftnavigation">PerformanceSoftNavigation</a><span>, in § 5.1</span>
@@ -2074,7 +1990,6 @@ handles such overlapping interactions through the following model:</p>
      <li><span class="dfn-paneled" id="a4c36929">NavigationType</span>
      <li><span class="dfn-paneled" id="5d7209e9">Window</span>
      <li><span class="dfn-paneled" id="3349d69f">associated Document</span>
-     <li><span class="dfn-paneled" id="4b6086d7">global object</span>
      <li><span class="dfn-paneled" id="c9ff317b">push</span>
      <li><span class="dfn-paneled" id="b75a7d23">realm</span>
      <li><span class="dfn-paneled" id="e99bd18e">relevant global object</span>
@@ -2113,11 +2028,6 @@ handles such overlapping interactions through the following model:</p>
      <li><span class="dfn-paneled" id="2454a76f">report largest contentful paint</span>
     </ul>
    <li>
-    <a data-link-type="biblio">[NAVIGATION-TIMING-2]</a> defines the following terms:
-    <ul>
-     <li><span class="dfn-paneled" id="f05d368d">PerformanceNavigationTiming</span>
-    </ul>
-   <li>
     <a data-link-type="biblio">[PAINT-TIMING]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="3b786c72">exposed for paint timing</span>
@@ -2128,10 +2038,12 @@ handles such overlapping interactions through the following model:</p>
     <a data-link-type="biblio">[PERFORMANCE-TIMELINE]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="61f06c86">PerformanceEntry</span>
+     <li><span class="dfn-paneled" id="603d3495">current navigation id</span>
      <li><span class="dfn-paneled" id="fabd3046">duration</span>
      <li><span class="dfn-paneled" id="08a90f22">entryType</span>
+     <li><span class="dfn-paneled" id="6d7bbcbe">increment the current navigation id</span>
      <li><span class="dfn-paneled" id="09c54b53">name</span>
-     <li><span class="dfn-paneled" id="6f0c9044">performance entry buffer</span>
+     <li><span class="dfn-paneled" id="2e0845d9">navigationId</span>
      <li><span class="dfn-paneled" id="a9ea380f">queue a PerformanceEntry</span>
      <li><span class="dfn-paneled" id="cc7c9b78">startTime</span>
     </ul>
@@ -2163,8 +2075,6 @@ handles such overlapping interactions through the following model:</p>
    <dd>Anne van Kesteren; Domenic Denicola. <a href="https://infra.spec.whatwg.org/"><cite>Infra Standard</cite></a>. Living Standard. URL: <a href="https://infra.spec.whatwg.org/">https://infra.spec.whatwg.org/</a>
    <dt id="biblio-largest-contentful-paint">[LARGEST-CONTENTFUL-PAINT]
    <dd>Yoav Weiss. <a href="https://w3c.github.io/largest-contentful-paint/"><cite>Largest Contentful Paint</cite></a>. URL: <a href="https://w3c.github.io/largest-contentful-paint/">https://w3c.github.io/largest-contentful-paint/</a>
-   <dt id="biblio-navigation-timing-2">[NAVIGATION-TIMING-2]
-   <dd>Yoav Weiss; Noam Rosenthal. <a href="https://w3c.github.io/navigation-timing/"><cite>Navigation Timing Level 2</cite></a>. URL: <a href="https://w3c.github.io/navigation-timing/">https://w3c.github.io/navigation-timing/</a>
    <dt id="biblio-paint-timing">[PAINT-TIMING]
    <dd>Ian Clelland; Noam Rosenthal. <a href="https://w3c.github.io/paint-timing/"><cite>Paint Timing</cite></a>. URL: <a href="https://w3c.github.io/paint-timing/">https://w3c.github.io/paint-timing/</a>
    <dt id="biblio-performance-timeline">[PERFORMANCE-TIMELINE]
@@ -2178,16 +2088,9 @@ handles such overlapping interactions through the following model:</p>
    <dd><a href="https://github.com/tc39/proposal-async-context"><cite>AsyncContext</cite></a>. URL: <a href="https://github.com/tc39/proposal-async-context">https://github.com/tc39/proposal-async-context</a>
    <dt id="biblio-container-timing">[CONTAINER-TIMING]
    <dd><a href="https://github.com/WICG/container-timing"><cite>Container Timing API</cite></a>. URL: <a href="https://github.com/WICG/container-timing">https://github.com/WICG/container-timing</a>
-   <dt id="biblio-navigation-timing">[NAVIGATION-TIMING]
-   <dd>Zhiheng Wang. <a href="https://www.w3.org/TR/navigation-timing/"><cite>Navigation Timing</cite></a>. 17 December 2012. REC. URL: <a href="https://www.w3.org/TR/navigation-timing/">https://www.w3.org/TR/navigation-timing/</a>
   </dl>
   <h2 class="heading no-num no-ref settled" id="idl-index"><span class="content">IDL Index</span><a class="self-link" href="#idl-index"></a></h2>
-<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=(<c- n>Window</c->,<c- n>Worker</c->)]
-<c- b>partial</c-> <c- b>interface</c-> <a class="idl-code" data-link-type="interface" href="https://w3c.github.io/performance-timeline/#performanceentry"><c- g>PerformanceEntry</c-></a> {
-    <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <a data-readonly data-type="unsigned long long" href="#dom-performanceentry-navigationid"><code class="highlight"><c- g>navigationId</c-></code></a>;
-};
-
-[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->]
+<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=<c- n>Window</c->]
 <c- b>interface</c-> <a href="#interactioncontentfulpaint"><code class="highlight"><c- g>InteractionContentfulPaint</c-></code></a> : <a data-link-type="idl-name" href="https://w3c.github.io/performance-timeline/#performanceentry"><c- n>PerformanceEntry</c-></a> {
     <c- b>readonly</c-> <c- b>attribute</c-> <a data-link-type="idl-name" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint"><c- n>LargestContentfulPaint</c-></a> <a data-readonly data-type="LargestContentfulPaint" href="#dom-interactioncontentfulpaint-largestcontentfulpaint"><code class="highlight"><c- g>largestContentfulPaint</c-></code></a>;
     <c- b>readonly</c-> <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <a data-readonly data-type="unsigned long long" href="#dom-interactioncontentfulpaint-interactionid"><code class="highlight"><c- g>interactionId</c-></code></a>;
@@ -2434,6 +2337,7 @@ let dfnPanelData = {
 "26b82890": {"dfnID":"26b82890","dfnText":"event","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-event"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-event"},
 "27d9b7ea": {"dfnID":"27d9b7ea","dfnText":"element","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-element\u2460"}],"title":"6.4. Paint Timing integration"}],"url":"https://dom.spec.whatwg.org/#concept-element"},
 "296f3551": {"dfnID":"296f3551","dfnText":"Element","external":true,"refSections":[{"refs":[{"id":"ref-for-element"}],"title":"6.4. Paint Timing integration"}],"url":"https://dom.spec.whatwg.org/#element"},
+"2e0845d9": {"dfnID":"2e0845d9","dfnText":"navigationId","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-navigationid"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2460"}],"title":"2.1. Navigation ID"}],"url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid"},
 "3349d69f": {"dfnID":"3349d69f","dfnText":"associated Document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-window"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
 "347e8fe9": {"dfnID":"347e8fe9","dfnText":"URL","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-url"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-document-url"},
 "352e4f4f": {"dfnID":"352e4f4f","dfnText":"node","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node"},{"id":"ref-for-concept-node\u2460"},{"id":"ref-for-concept-node\u2461"},{"id":"ref-for-concept-node\u2462"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-node\u2463"},{"id":"ref-for-concept-node\u2464"}],"title":"6.1.1. Document"},{"refs":[{"id":"ref-for-concept-node\u2465"}],"title":"6.1.2. Node"},{"refs":[{"id":"ref-for-concept-node\u2466"},{"id":"ref-for-concept-node\u2467"},{"id":"ref-for-concept-node\u2468"},{"id":"ref-for-concept-node\u2460\u24ea"}],"title":"6.4. Paint Timing integration"}],"url":"https://dom.spec.whatwg.org/#concept-node"},
@@ -2441,31 +2345,31 @@ let dfnPanelData = {
 "3b786c72": {"dfnID":"3b786c72","dfnText":"exposed for paint timing","external":true,"refSections":[{"refs":[{"id":"ref-for-exposed-for-paint-timing"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://w3c.github.io/paint-timing/#exposed-for-paint-timing"},
 "3f4dd0c8": {"dfnID":"3f4dd0c8","dfnText":"create a LargestContentfulPaint entry","external":true,"refSections":[{"refs":[{"id":"ref-for-create-a-largestcontentfulpaint-entry"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#create-a-largestcontentfulpaint-entry"},
 "3fca5a9e": {"dfnID":"3fca5a9e","dfnText":"map","external":true,"refSections":[{"refs":[{"id":"ref-for-ordered-map"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-ordered-map\u2460"},{"id":"ref-for-ordered-map\u2461"},{"id":"ref-for-ordered-map\u2462"}],"title":"6.1.1. Document"}],"url":"https://infra.spec.whatwg.org/#ordered-map"},
-"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-this\u2460"},{"id":"ref-for-this\u2461"},{"id":"ref-for-this\u2462"},{"id":"ref-for-this\u2463"},{"id":"ref-for-this\u2464"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-this\u2465"},{"id":"ref-for-this\u2466"},{"id":"ref-for-this\u2467"},{"id":"ref-for-this\u2468"},{"id":"ref-for-this\u2460\u24ea"},{"id":"ref-for-this\u2460\u2460"},{"id":"ref-for-this\u2460\u2461"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#this"},
-"42db82d0": {"dfnID":"42db82d0","dfnText":"64-bit unsigned integer","external":true,"refSections":[{"refs":[{"id":"ref-for-64-bit-unsigned-integer"},{"id":"ref-for-64-bit-unsigned-integer\u2460"},{"id":"ref-for-64-bit-unsigned-integer\u2461"},{"id":"ref-for-64-bit-unsigned-integer\u2462"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2463"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2464"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2465"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2466"}],"title":"6.1.1. Document"}],"url":"https://infra.spec.whatwg.org/#64-bit-unsigned-integer"},
+"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"},{"id":"ref-for-this\u2460"},{"id":"ref-for-this\u2461"},{"id":"ref-for-this\u2462"},{"id":"ref-for-this\u2463"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-this\u2464"},{"id":"ref-for-this\u2465"},{"id":"ref-for-this\u2466"},{"id":"ref-for-this\u2467"},{"id":"ref-for-this\u2468"},{"id":"ref-for-this\u2460\u24ea"},{"id":"ref-for-this\u2460\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#this"},
+"42db82d0": {"dfnID":"42db82d0","dfnText":"64-bit unsigned integer","external":true,"refSections":[{"refs":[{"id":"ref-for-64-bit-unsigned-integer"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-64-bit-unsigned-integer\u2461"}],"title":"6.1.1. Document"}],"url":"https://infra.spec.whatwg.org/#64-bit-unsigned-integer"},
 "45209803": {"dfnID":"45209803","dfnText":"for each (for map)","external":true,"refSections":[{"refs":[{"id":"ref-for-map-iterate"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://infra.spec.whatwg.org/#map-iterate"},
 "4523ab1a": {"dfnID":"4523ab1a","dfnText":"event dispatch","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-event-dispatch"}],"title":"6.3. Event Timing integration"}],"url":"https://dom.spec.whatwg.org/#concept-event-dispatch"},
-"4b6086d7": {"dfnID":"4b6086d7","dfnText":"global object","external":true,"refSections":[{"refs":[{"id":"ref-for-global-object"}],"title":"2.1. Navigation ID"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#global-object"},
 "5216e1a0": {"dfnID":"5216e1a0","dfnText":"node document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node-document"},{"id":"ref-for-concept-node-document\u2460"},{"id":"ref-for-concept-node-document\u2461"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://dom.spec.whatwg.org/#concept-node-document"},
 "5390e522": {"dfnID":"5390e522","dfnText":"PaintTimingMixin","external":true,"refSections":[{"refs":[{"id":"ref-for-paint-timing-mixin"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-paint-timing-mixin\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://w3c.github.io/paint-timing/#paint-timing-mixin"},
 "597088f0": {"dfnID":"597088f0","dfnText":"Text","external":true,"refSections":[{"refs":[{"id":"ref-for-text"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-text\u2460"}],"title":"6.4. Paint Timing integration"}],"url":"https://dom.spec.whatwg.org/#text"},
 "59bfea49": {"dfnID":"59bfea49","dfnText":"node insert","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node-insert"}],"title":"6.1.2. Node"}],"url":"https://dom.spec.whatwg.org/#concept-node-insert"},
 "5c1d019b": {"dfnID":"5c1d019b","dfnText":"update document for history step application","external":true,"refSections":[{"refs":[{"id":"ref-for-update-document-for-history-step-application"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application"},
 "5c2fe3bf": {"dfnID":"5c2fe3bf","dfnText":"presentationTime","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-painttimingmixin-presentationtime"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://w3c.github.io/paint-timing/#dom-painttimingmixin-presentationtime"},
-"5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"},{"id":"ref-for-window\u2460"},{"id":"ref-for-window\u2461"},{"id":"ref-for-window\u2462"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-window\u2463"}],"title":"2.3. Performance Timeline Integration"},{"refs":[{"id":"ref-for-window\u2464"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-window\u2465"},{"id":"ref-for-window\u2466"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-window\u2467"},{"id":"ref-for-window\u2468"}],"title":"6.2.2. Hard Navigation"},{"refs":[{"id":"ref-for-window\u2460\u24ea"}],"title":"6.3. Event Timing integration"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
-"61f06c86": {"dfnID":"61f06c86","dfnText":"PerformanceEntry","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceentry"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-performanceentry\u2460"},{"id":"ref-for-performanceentry\u2461"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-performanceentry\u2462"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-performanceentry\u2463"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-performanceentry\u2464"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#performanceentry"},
+"5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-window\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-window\u2461"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-window\u2462"}],"title":"6.3. Event Timing integration"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
+"603d3495": {"dfnID":"603d3495","dfnText":"current navigation id","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-current-navigation-id"}],"title":"2.1. Navigation ID"}],"url":"https://w3c.github.io/performance-timeline/#dfn-current-navigation-id"},
+"61f06c86": {"dfnID":"61f06c86","dfnText":"PerformanceEntry","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceentry"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-performanceentry\u2460"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-performanceentry\u2461"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-performanceentry\u2462"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-performanceentry\u2463"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#performanceentry"},
 "62287cfd": {"dfnID":"62287cfd","dfnText":"interaction","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-interaction"}],"title":"6.3. Event Timing integration"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#dfn-interaction"},
 "692595fe": {"dfnID":"692595fe","dfnText":"ordered set","external":true,"refSections":[{"refs":[{"id":"ref-for-ordered-set"},{"id":"ref-for-ordered-set\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-ordered-set\u2461"},{"id":"ref-for-ordered-set\u2462"}],"title":"6.4. Paint Timing integration"}],"url":"https://infra.spec.whatwg.org/#ordered-set"},
 "6d273060": {"dfnID":"6d273060","dfnText":"replace","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-navigationtype-replace"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace"},
+"6d7bbcbe": {"dfnID":"6d7bbcbe","dfnText":"increment the current navigation id","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2460"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id\u2461"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2462"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id"},
 "6d8bccc7": {"dfnID":"6d8bccc7","dfnText":"PerformanceEventTiming","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceeventtiming"},{"id":"ref-for-performanceeventtiming\u2460"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://w3c.github.io/event-timing/#performanceeventtiming"},
-"6f0c9044": {"dfnID":"6f0c9044","dfnText":"performance entry buffer","external":true,"refSections":[{"refs":[{"id":"ref-for-performance-entry-buffer"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-performance-entry-buffer\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#performance-entry-buffer"},
 "77a05ba3": {"dfnID":"77a05ba3","dfnText":"mark paint timing","external":true,"refSections":[{"refs":[{"id":"ref-for-mark-paint-timing"},{"id":"ref-for-mark-paint-timing\u2460"},{"id":"ref-for-mark-paint-timing\u2461"}],"title":"6.4. Paint Timing integration"}],"url":"https://w3c.github.io/paint-timing/#mark-paint-timing"},
 "77b4c09a": {"dfnID":"77b4c09a","dfnText":"assert","external":true,"refSections":[{"refs":[{"id":"ref-for-assert"}],"title":"3.3. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-assert\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://infra.spec.whatwg.org/#assert"},
 "7d4424b2": {"dfnID":"7d4424b2","dfnText":"remove","external":true,"refSections":[{"refs":[{"id":"ref-for-map-remove"},{"id":"ref-for-map-remove\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#map-remove"},
 "7e7cc1d8": {"dfnID":"7e7cc1d8","dfnText":"current high resolution time","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-current-high-resolution-time"}],"title":"3.3. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-dfn-current-high-resolution-time\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/hr-time/#dfn-current-high-resolution-time"},
 "84f47c16": {"dfnID":"84f47c16","dfnText":"child","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-tree-child"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://dom.spec.whatwg.org/#concept-tree-child"},
 "85394472": {"dfnID":"85394472","dfnText":"Document","external":true,"refSections":[{"refs":[{"id":"ref-for-document"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-document\u2460"},{"id":"ref-for-document\u2461"}],"title":"6.4. Paint Timing integration"}],"url":"https://dom.spec.whatwg.org/#document"},
-"889e932f": {"dfnID":"889e932f","dfnText":"Exposed","external":true,"refSections":[{"refs":[{"id":"ref-for-Exposed"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-Exposed\u2460"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-Exposed\u2461"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#Exposed"},
+"889e932f": {"dfnID":"889e932f","dfnText":"Exposed","external":true,"refSections":[{"refs":[{"id":"ref-for-Exposed"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-Exposed\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#Exposed"},
 "8a1f6229": {"dfnID":"8a1f6229","dfnText":"initialize and record event timing processing start","external":true,"refSections":[{"refs":[{"id":"ref-for-initialize-and-record-event-timing-processing-start"}],"title":"6.3. Event Timing integration"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#initialize-and-record-event-timing-processing-start"},
 "925b5984": {"dfnID":"925b5984","dfnText":"associated event","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceeventtiming-associated-event"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#performanceeventtiming-associated-event"},
 "984221ca": {"dfnID":"984221ca","dfnText":"struct","external":true,"refSections":[{"refs":[{"id":"ref-for-struct"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-struct\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#struct"},
@@ -2474,7 +2378,7 @@ let dfnPanelData = {
 "a3b18719": {"dfnID":"a3b18719","dfnText":"append","external":true,"refSections":[{"refs":[{"id":"ref-for-set-append"},{"id":"ref-for-set-append\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://infra.spec.whatwg.org/#set-append"},
 "a4c36929": {"dfnID":"a4c36929","dfnText":"NavigationType","external":true,"refSections":[{"refs":[{"id":"ref-for-navigationtype"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-navigationtype\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-navigationtype\u2461"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype"},
 "a973e0fe": {"dfnID":"a973e0fe","dfnText":"document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-concept-document\u2460"},{"id":"ref-for-concept-document\u2461"},{"id":"ref-for-concept-document\u2462"}],"title":"3.3. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-concept-document\u2463"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-document\u2464"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-document\u2465"},{"id":"ref-for-concept-document\u2466"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-concept-document\u2467"},{"id":"ref-for-concept-document\u2468"},{"id":"ref-for-concept-document\u2460\u24ea"},{"id":"ref-for-concept-document\u2460\u2460"},{"id":"ref-for-concept-document\u2460\u2461"},{"id":"ref-for-concept-document\u2460\u2462"},{"id":"ref-for-concept-document\u2460\u2463"}],"title":"6.1.1. Document"},{"refs":[{"id":"ref-for-concept-document\u2460\u2464"},{"id":"ref-for-concept-document\u2460\u2465"}],"title":"6.2.1. History"},{"refs":[{"id":"ref-for-concept-document\u2460\u2466"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"https://dom.spec.whatwg.org/#concept-document"},
-"a9ea380f": {"dfnID":"a9ea380f","dfnText":"queue a PerformanceEntry","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry"}],"title":"2.3. Performance Timeline Integration"},{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry\u2461"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry"},
+"a9ea380f": {"dfnID":"a9ea380f","dfnText":"queue a PerformanceEntry","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry"},
 "b2bb4403": {"dfnID":"b2bb4403","dfnText":"renderTime","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-largestcontentfulpaint-rendertime"},{"id":"ref-for-dom-largestcontentfulpaint-rendertime\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#dom-largestcontentfulpaint-rendertime"},
 "b4652206": {"dfnID":"b4652206","dfnText":"compute a new largest contentful paint candidate","external":true,"refSections":[{"refs":[{"id":"ref-for-compute-a-new-largest-contentful-paint-candidate"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#compute-a-new-largest-contentful-paint-candidate"},
 "b75a7d23": {"dfnID":"b75a7d23","dfnText":"realm","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-global-object-realm"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-global-object-realm\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm"},
@@ -2485,7 +2389,7 @@ let dfnPanelData = {
 "ce6f454c": {"dfnID":"ce6f454c","dfnText":"initial interactionId value","external":true,"refSections":[{"refs":[{"id":"ref-for-window-initial-interactionid-value"}],"title":"6.3. Event Timing integration"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#window-initial-interactionid-value"},
 "cf22a135": {"dfnID":"cf22a135","dfnText":"default paint timestamp","external":true,"refSections":[{"refs":[{"id":"ref-for-default-paint-timestamp"}],"title":"4.1. The InteractionContentfulPaint interface"}],"url":"https://w3c.github.io/paint-timing/#default-paint-timestamp"},
 "cfe8c4b5": {"dfnID":"cfe8c4b5","dfnText":"largest contentful paint candidate","external":true,"refSections":[{"refs":[{"id":"ref-for-largest-contentful-paint-candidate"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-largest-contentful-paint-candidate\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#largest-contentful-paint-candidate"},
-"create-a-soft-navigation-entry": {"dfnID":"create-a-soft-navigation-entry","dfnText":"create a soft navigation entry","external":false,"refSections":[{"refs":[{"id":"ref-for-create-a-soft-navigation-entry"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#create-a-soft-navigation-entry"},
+"create-a-soft-navigation-entry": {"dfnID":"create-a-soft-navigation-entry","dfnText":"create a soft navigation entry","external":false,"refSections":[{"refs":[{"id":"ref-for-create-a-soft-navigation-entry"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-create-a-soft-navigation-entry\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#create-a-soft-navigation-entry"},
 "create-an-interaction-contentful-paint-entry": {"dfnID":"create-an-interaction-contentful-paint-entry","dfnText":"create an interaction contentful paint entry","external":false,"refSections":[{"refs":[{"id":"ref-for-create-an-interaction-contentful-paint-entry"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"#create-an-interaction-contentful-paint-entry"},
 "d51946bf": {"dfnID":"d51946bf","dfnText":"has dispatched input event","external":true,"refSections":[{"refs":[{"id":"ref-for-has-dispatched-input-event"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#has-dispatched-input-event"},
 "dc7feabb": {"dfnID":"dc7feabb","dfnText":"default toJSON steps","external":true,"refSections":[{"refs":[{"id":"ref-for-default-tojson-steps"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-default-tojson-steps\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#default-tojson-steps"},
@@ -2499,7 +2403,6 @@ let dfnPanelData = {
 "dom-interactioncontentfulpaint-interactionid": {"dfnID":"dom-interactioncontentfulpaint-interactionid","dfnText":"interactionId","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-interactioncontentfulpaint-interactionid"}],"title":"4.1. The InteractionContentfulPaint interface"}],"url":"#dom-interactioncontentfulpaint-interactionid"},
 "dom-interactioncontentfulpaint-largestcontentfulpaint": {"dfnID":"dom-interactioncontentfulpaint-largestcontentfulpaint","dfnText":"largestContentfulPaint","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-interactioncontentfulpaint-largestcontentfulpaint"}],"title":"4.1. The InteractionContentfulPaint interface"}],"url":"#dom-interactioncontentfulpaint-largestcontentfulpaint"},
 "dom-interactioncontentfulpaint-tojson": {"dfnID":"dom-interactioncontentfulpaint-tojson","dfnText":"toJSON","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-interactioncontentfulpaint-tojson"}],"title":"4.1. The InteractionContentfulPaint interface"}],"url":"#dom-interactioncontentfulpaint-tojson"},
-"dom-performanceentry-navigationid": {"dfnID":"dom-performanceentry-navigationid","dfnText":"navigationId","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-navigationid"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2460"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2461"}],"title":"2.2. The PerformanceEntry extension"}],"url":"#dom-performanceentry-navigationid"},
 "dom-performancesoftnavigation-getlargestinteractioncontentfulpaint": {"dfnID":"dom-performancesoftnavigation-getlargestinteractioncontentfulpaint","dfnText":"getLargestInteractionContentfulPaint","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performancesoftnavigation-getlargestinteractioncontentfulpaint"},{"id":"ref-for-dom-performancesoftnavigation-getlargestinteractioncontentfulpaint\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"#dom-performancesoftnavigation-getlargestinteractioncontentfulpaint"},
 "dom-performancesoftnavigation-interactionid": {"dfnID":"dom-performancesoftnavigation-interactionid","dfnText":"interactionId","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performancesoftnavigation-interactionid"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"#dom-performancesoftnavigation-interactionid"},
 "dom-performancesoftnavigation-navigationtype": {"dfnID":"dom-performancesoftnavigation-navigationtype","dfnText":"navigationType","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performancesoftnavigation-navigationtype"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"#dom-performancesoftnavigation-navigationtype"},
@@ -2511,9 +2414,8 @@ let dfnPanelData = {
 "ee469dff": {"dfnID":"ee469dff","dfnText":"with default","external":true,"refSections":[{"refs":[{"id":"ref-for-map-with-default"},{"id":"ref-for-map-with-default\u2460"},{"id":"ref-for-map-with-default\u2461"},{"id":"ref-for-map-with-default\u2462"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#map-with-default"},
 "efd1ec5d": {"dfnID":"efd1ec5d","dfnText":"object","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-object"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-idl-object\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#idl-object"},
 "emit-a-soft-navigation-entry": {"dfnID":"emit-a-soft-navigation-entry","dfnText":"emit a soft navigation entry","external":false,"refSections":[{"refs":[{"id":"ref-for-emit-a-soft-navigation-entry"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#emit-a-soft-navigation-entry"},
-"evaluate-soft-navigation-emission": {"dfnID":"evaluate-soft-navigation-emission","dfnText":"evaluate soft navigation emission","external":false,"refSections":[{"refs":[{"id":"ref-for-evaluate-soft-navigation-emission"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-evaluate-soft-navigation-emission\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#evaluate-soft-navigation-emission"},
-"f05d368d": {"dfnID":"f05d368d","dfnText":"PerformanceNavigationTiming","external":true,"refSections":[{"refs":[{"id":"ref-for-performancenavigationtiming"}],"title":"6.2.2. Hard Navigation"}],"url":"https://w3c.github.io/navigation-timing/#performancenavigationtiming"},
-"f14b47b8": {"dfnID":"f14b47b8","dfnText":"unsigned long long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long-long"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-idl-unsigned-long-long\u2460"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-idl-unsigned-long-long\u2461"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long-long"},
+"evaluate-soft-navigation-emission": {"dfnID":"evaluate-soft-navigation-emission","dfnText":"evaluate soft navigation emission","external":false,"refSections":[{"refs":[{"id":"ref-for-evaluate-soft-navigation-emission"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-evaluate-soft-navigation-emission\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-evaluate-soft-navigation-emission\u2461"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#evaluate-soft-navigation-emission"},
+"f14b47b8": {"dfnID":"f14b47b8","dfnText":"unsigned long long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long-long"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-idl-unsigned-long-long\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long-long"},
 "f4531911": {"dfnID":"f4531911","dfnText":"Default","external":true,"refSections":[{"refs":[{"id":"ref-for-Default"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-Default\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://webidl.spec.whatwg.org/#Default"},
 "f710aefb": {"dfnID":"f710aefb","dfnText":"session history entry url","external":true,"refSections":[{"refs":[{"id":"ref-for-she-url"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-url"},
 "fa3348cc": {"dfnID":"fa3348cc","dfnText":"traverse","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-navigationtype-traverse"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-traverse"},
@@ -2523,7 +2425,6 @@ let dfnPanelData = {
 "get-the-current-interaction-context": {"dfnID":"get-the-current-interaction-context","dfnText":"get the current interaction context","external":false,"refSections":[{"refs":[{"id":"ref-for-get-the-current-interaction-context"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-get-the-current-interaction-context\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#get-the-current-interaction-context"},
 "get-the-next-interactionid": {"dfnID":"get-the-next-interactionid","dfnText":"get the next interactionId","external":false,"refSections":[{"refs":[{"id":"ref-for-get-the-next-interactionid"}],"title":"6.3. Event Timing integration"}],"url":"#get-the-next-interactionid"},
 "get-the-paint-attribution-interaction-context": {"dfnID":"get-the-paint-attribution-interaction-context","dfnText":"get the paint attribution interaction context","external":false,"refSections":[{"refs":[{"id":"ref-for-get-the-paint-attribution-interaction-context"},{"id":"ref-for-get-the-paint-attribution-interaction-context\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"#get-the-paint-attribution-interaction-context"},
-"increment-the-current-navigation-id": {"dfnID":"increment-the-current-navigation-id","dfnText":"increment the current navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-increment-the-current-navigation-id"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-increment-the-current-navigation-id\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#increment-the-current-navigation-id"},
 "interactioncontentfulpaint": {"dfnID":"interactioncontentfulpaint","dfnText":"InteractionContentfulPaint","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontentfulpaint"},{"id":"ref-for-interactioncontentfulpaint\u2460"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-interactioncontentfulpaint\u2461"},{"id":"ref-for-interactioncontentfulpaint\u2462"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontentfulpaint\u2463"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-interactioncontentfulpaint\u2464"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-interactioncontentfulpaint\u2465"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"#interactioncontentfulpaint"},
 "interactioncontentfulpaint-context": {"dfnID":"interactioncontentfulpaint-context","dfnText":"context","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontentfulpaint-context"},{"id":"ref-for-interactioncontentfulpaint-context\u2460"},{"id":"ref-for-interactioncontentfulpaint-context\u2461"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontentfulpaint-context\u2462"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"#interactioncontentfulpaint-context"},
 "interactioncontentfulpaint-largest-contentful-paint": {"dfnID":"interactioncontentfulpaint-largest-contentful-paint","dfnText":"largest contentful paint","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontentfulpaint-largest-contentful-paint"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontentfulpaint-largest-contentful-paint\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"#interactioncontentfulpaint-largest-contentful-paint"},
@@ -2545,9 +2446,7 @@ let dfnPanelData = {
 "interactionpainttimingnodestate-interactionpainttimingnodestate": {"dfnID":"interactionpainttimingnodestate-interactionpainttimingnodestate","dfnText":"InteractionPaintTimingNodeState","external":false,"refSections":[{"refs":[{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate"},{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2460"},{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2461"},{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2462"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2463"},{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2464"},{"id":"ref-for-interactionpainttimingnodestate-interactionpainttimingnodestate\u2465"}],"title":"6.1.1. Document"}],"url":"#interactionpainttimingnodestate-interactionpainttimingnodestate"},
 "interactionpainttimingnodestate-modification-id": {"dfnID":"interactionpainttimingnodestate-modification-id","dfnText":"modification id","external":false,"refSections":[{"refs":[{"id":"ref-for-interactionpainttimingnodestate-modification-id"},{"id":"ref-for-interactionpainttimingnodestate-modification-id\u2460"},{"id":"ref-for-interactionpainttimingnodestate-modification-id\u2461"},{"id":"ref-for-interactionpainttimingnodestate-modification-id\u2462"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"#interactionpainttimingnodestate-modification-id"},
 "more-recent-than": {"dfnID":"more-recent-than","dfnText":"more recent than","external":false,"refSections":[{"refs":[{"id":"ref-for-more-recent-than"},{"id":"ref-for-more-recent-than\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"#more-recent-than"},
-"navigation-id": {"dfnID":"navigation-id","dfnText":"navigation id","external":false,"refSections":[],"url":"#navigation-id"},
-"performanceentry-navigation-id": {"dfnID":"performanceentry-navigation-id","dfnText":"navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-performanceentry-navigation-id"}],"title":"2.2. The PerformanceEntry extension"},{"refs":[{"id":"ref-for-performanceentry-navigation-id\u2460"},{"id":"ref-for-performanceentry-navigation-id\u2461"}],"title":"2.3. Performance Timeline Integration"}],"url":"#performanceentry-navigation-id"},
-"performancesoftnavigation": {"dfnID":"performancesoftnavigation","dfnText":"PerformanceSoftNavigation","external":false,"refSections":[{"refs":[{"id":"ref-for-performancesoftnavigation"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2460"},{"id":"ref-for-performancesoftnavigation\u2461"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2462"},{"id":"ref-for-performancesoftnavigation\u2463"},{"id":"ref-for-performancesoftnavigation\u2464"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2465"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"#performancesoftnavigation"},
+"performancesoftnavigation": {"dfnID":"performancesoftnavigation","dfnText":"PerformanceSoftNavigation","external":false,"refSections":[{"refs":[{"id":"ref-for-performancesoftnavigation"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2460"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2461"},{"id":"ref-for-performancesoftnavigation\u2462"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2463"},{"id":"ref-for-performancesoftnavigation\u2464"},{"id":"ref-for-performancesoftnavigation\u2465"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-performancesoftnavigation\u2466"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"#performancesoftnavigation"},
 "performancesoftnavigation-context": {"dfnID":"performancesoftnavigation-context","dfnText":"context","external":false,"refSections":[{"refs":[{"id":"ref-for-performancesoftnavigation-context"},{"id":"ref-for-performancesoftnavigation-context\u2460"},{"id":"ref-for-performancesoftnavigation-context\u2461"},{"id":"ref-for-performancesoftnavigation-context\u2462"},{"id":"ref-for-performancesoftnavigation-context\u2463"},{"id":"ref-for-performancesoftnavigation-context\u2464"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-performancesoftnavigation-context\u2465"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#performancesoftnavigation-context"},
 "process-a-new-attributed-contentful-paint-candidate": {"dfnID":"process-a-new-attributed-contentful-paint-candidate","dfnText":"process a new attributed contentful paint candidate","external":false,"refSections":[{"refs":[{"id":"ref-for-process-a-new-attributed-contentful-paint-candidate"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"#process-a-new-attributed-contentful-paint-candidate"},
 "process-a-same-document-commit": {"dfnID":"process-a-same-document-commit","dfnText":"process a same document commit","external":false,"refSections":[{"refs":[{"id":"ref-for-process-a-same-document-commit"},{"id":"ref-for-process-a-same-document-commit\u2460"}],"title":"6.2.1. History"}],"url":"#process-a-same-document-commit"},
@@ -2560,24 +2459,10 @@ let dfnPanelData = {
 "update-the-interaction-context-for-a-document-and-its-descendants": {"dfnID":"update-the-interaction-context-for-a-document-and-its-descendants","dfnText":"update the interaction context for a document and its descendants","external":false,"refSections":[{"refs":[{"id":"ref-for-update-the-interaction-context-for-a-document-and-its-descendants"}],"title":"6.4. Paint Timing integration"}],"url":"#update-the-interaction-context-for-a-document-and-its-descendants"},
 "update-the-interaction-context-for-a-node-and-its-descendants": {"dfnID":"update-the-interaction-context-for-a-node-and-its-descendants","dfnText":"update the interaction context for a node and its descendants","external":false,"refSections":[{"refs":[{"id":"ref-for-update-the-interaction-context-for-a-node-and-its-descendants"},{"id":"ref-for-update-the-interaction-context-for-a-node-and-its-descendants\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"#update-the-interaction-context-for-a-node-and-its-descendants"},
 "update-the-interaction-contexts-for-an-event": {"dfnID":"update-the-interaction-contexts-for-an-event","dfnText":"update the interaction contexts for an event","external":false,"refSections":[{"refs":[{"id":"ref-for-update-the-interaction-contexts-for-an-event"}],"title":"3.3. Infrastructure Algorithms"}],"url":"#update-the-interaction-contexts-for-an-event"},
-"window-current-navigation-id": {"dfnID":"window-current-navigation-id","dfnText":"current navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-window-current-navigation-id"}],"title":"2.1. Navigation ID"},{"refs":[{"id":"ref-for-window-current-navigation-id\u2460"}],"title":"2.3. Performance Timeline Integration"},{"refs":[{"id":"ref-for-window-current-navigation-id\u2461"},{"id":"ref-for-window-current-navigation-id\u2462"}],"title":"6.2.2. Hard Navigation"}],"url":"#window-current-navigation-id"},
-"window-initial-navigation-id-value": {"dfnID":"window-initial-navigation-id-value","dfnText":"initial navigation id value","external":false,"refSections":[{"refs":[{"id":"ref-for-window-initial-navigation-id-value"},{"id":"ref-for-window-initial-navigation-id-value\u2460"},{"id":"ref-for-window-initial-navigation-id-value\u2461"}],"title":"2.1. Navigation ID"}],"url":"#window-initial-navigation-id-value"},
-"window-navigation-count": {"dfnID":"window-navigation-count","dfnText":"navigation count","external":false,"refSections":[{"refs":[{"id":"ref-for-window-navigation-count"},{"id":"ref-for-window-navigation-count\u2460"},{"id":"ref-for-window-navigation-count\u2461"}],"title":"2.1. Navigation ID"}],"url":"#window-navigation-count"},
-"window-navigation-id-increment": {"dfnID":"window-navigation-id-increment","dfnText":"navigation id increment","external":false,"refSections":[{"refs":[{"id":"ref-for-window-navigation-id-increment"},{"id":"ref-for-window-navigation-id-increment\u2460"}],"title":"2.1. Navigation ID"}],"url":"#window-navigation-id-increment"},
 };
 
 document.addEventListener("DOMContentLoaded", ()=>{
     genAllDfnPanels();
-
-    document.body.addEventListener("click", (e) => {
-        // If not handled already, just hide all dfn panels.
-        hideAllDfnPanels();
-    });
-});
-
-window.addEventListener("resize", () => {
-    // Pin any visible dfn panel
-    queryAll(".dfn-panel.on, .dfn-panel.activated").forEach(el=>positionDfnPanel(el));
 });
 
 function genAllDfnPanels() {
@@ -2589,16 +2474,17 @@ function genAllDfnPanels() {
             continue;
         }
         dfn.panelData = panelData;
-        insertDfnPopupAction(dfn);
+        genDfnPanel(dfn, panelData);
     }
 }
 
 function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
-    const dfnPanel = mk.aside({
-        class: "dfn-panel on",
+    const dfnPanel = mk.dialog({
+        class: "dfn-panel",
         id: `infopanel-for-${dfnID}`,
+        popover: "hint",
         "data-for": dfnID,
-        "aria-labelled-by":`infopaneltitle-for-${dfnID}`,
+        "aria-labelledby": `infopaneltitle-for-${dfnID}`,
         },
         mk.span({id:`infopaneltitle-for-${dfnID}`, style:"display:none"},
             `Info about the '${dfnText}' ${external?"external":""} reference.`),
@@ -2630,106 +2516,34 @@ function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
         event.stopPropagation();
         refocusOnTarget(event);
     });
-    dfnPanel.addEventListener('keydown', (event) => {
-        if(event.keyCode == 27) { // Escape key
-            hideDfnPanel({dfnPanel});
-            event.stopPropagation();
-            event.preventDefault();
+
+    dfnPanel.addEventListener('toggle', event=>{
+        if(event.newState == "closed") {
+            unpinDfnPanel(dfnPanel);
         }
     });
 
     dfnPanel.dfn = dfn;
     dfn.dfnPanel = dfnPanel;
+    dfn.after(dfnPanel);
+    const button = mk.button(
+        {
+            class:"dfn-panelbutton",
+            "popovertarget":dfnPanel.id
+        },
+        ...dfn.childNodes
+    );
+    dfn.append(button);
     return dfnPanel;
-}
-
-
-
-function hideAllDfnPanels() {
-    // Delete the currently-active dfn panel.
-    queryAll(".dfn-panel").forEach(dfnPanel=>hideDfnPanel({dfnPanel}));
-}
-
-function showDfnPanel(dfn) {
-    hideAllDfnPanels(); // Only display one at a time.
-
-    dfn.setAttribute("aria-expanded", "true");
-
-    const dfnPanel = genDfnPanel(dfn, dfn.panelData);
-
-    // Give the dfn a unique tabindex, and then
-    // give all the tabbable panel bits successive indexes.
-    let tabIndex = 100;
-    dfn.tabIndex = tabIndex++;
-    const tabbable = dfnPanel.querySelectorAll(":is(a, button)");
-    for (const el of tabbable) {
-        el.tabIndex = tabIndex++;
-    }
-
-    append(document.body, dfnPanel);
-    positionDfnPanel(dfnPanel);
-}
-
-function positionDfnPanel(dfnPanel) {
-    const dfn = dfnPanel.dfn;
-    const dfnPos = getBounds(dfn);
-    dfnPanel.style.top = dfnPos.bottom + "px";
-    dfnPanel.style.left = dfnPos.left + "px";
-
-    const panelPos = dfnPanel.getBoundingClientRect();
-    const panelMargin = 8;
-    const maxRight = document.body.parentNode.clientWidth - panelMargin;
-    if (panelPos.right > maxRight) {
-        const overflowAmount = panelPos.right - maxRight;
-        const newLeft = Math.max(panelMargin, dfnPos.left - overflowAmount);
-        dfnPanel.style.left = newLeft + "px";
-    }
 }
 
 function pinDfnPanel(dfnPanel) {
     // Switch it to "activated" state, which pins it.
     dfnPanel.classList.add("activated");
-    dfnPanel.style.position = "fixed";
-    dfnPanel.style.left = null;
-    dfnPanel.style.top = null;
 }
 
-function hideDfnPanel({dfn, dfnPanel}) {
-    if(!dfnPanel) dfnPanel = dfn.dfnPanel;
-    if(!dfn) dfn = dfnPanel.dfn;
-    dfn.dfnPanel = undefined;
-    dfnPanel.dfn = undefined;
-    dfn.setAttribute("aria-expanded", "false");
-    dfn.tabIndex = undefined;
-    dfnPanel.remove()
-}
-
-function toggleDfnPanel(dfn) {
-    if(dfn.dfnPanel) {
-        hideDfnPanel(dfn);
-    } else {
-        showDfnPanel(dfn);
-    }
-}
-
-function insertDfnPopupAction(dfn) {
-    dfn.setAttribute('role', 'button');
-    dfn.setAttribute('aria-expanded', 'false')
-    dfn.tabIndex = 0;
-    dfn.classList.add('has-dfn-panel');
-    dfn.addEventListener('click', (event) => {
-        toggleDfnPanel(dfn);
-        event.stopPropagation();
-    });
-    dfn.addEventListener('keypress', (event) => {
-        const kc = event.keyCode;
-        // 32->Space, 13->Enter
-        if(kc == 32 || kc == 13) {
-            toggleDfnPanel(dfn);
-            event.stopPropagation();
-            event.preventDefault();
-        }
-    });
+function unpinDfnPanel(dfnPanel) {
+    dfnPanel.classList.remove("activated");
 }
 
 function refocusOnTarget(event) {
@@ -2739,21 +2553,6 @@ function refocusOnTarget(event) {
         // This is needed after browser scrolls to the destination.
         target.focus();
     });
-}
-
-// TODO: shared util
-// Returns the root-level absolute position {left and top} of element.
-function getBounds(el, relativeTo=document.body) {
-    const relativeRect = relativeTo.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const top = elRect.top - relativeRect.top;
-    const left = elRect.left - relativeRect.left;
-    return {
-        top,
-        left,
-        bottom: top + elRect.height,
-        right: left + elRect.width,
-    }
 }
 
 function scrollToTargetAndHighlight(event) {
@@ -2964,7 +2763,6 @@ let refsData = {
 "#dom-interactioncontentfulpaint-interactionid": {"displayText":"interactionId","export":true,"for_":["InteractionContentfulPaint"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"interactionId","type":"attribute","url":"#dom-interactioncontentfulpaint-interactionid"},
 "#dom-interactioncontentfulpaint-largestcontentfulpaint": {"displayText":"largestContentfulPaint","export":true,"for_":["InteractionContentfulPaint"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"largestContentfulPaint","type":"attribute","url":"#dom-interactioncontentfulpaint-largestcontentfulpaint"},
 "#dom-interactioncontentfulpaint-tojson": {"displayText":"toJSON()","export":true,"for_":["InteractionContentfulPaint"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"toJSON()","type":"method","url":"#dom-interactioncontentfulpaint-tojson"},
-"#dom-performanceentry-navigationid": {"displayText":"navigationId","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"navigationId","type":"attribute","url":"#dom-performanceentry-navigationid"},
 "#dom-performancesoftnavigation-getlargestinteractioncontentfulpaint": {"displayText":"getLargestInteractionContentfulPaint()","export":true,"for_":["PerformanceSoftNavigation"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"getLargestInteractionContentfulPaint()","type":"method","url":"#dom-performancesoftnavigation-getlargestinteractioncontentfulpaint"},
 "#dom-performancesoftnavigation-interactionid": {"displayText":"interactionId","export":true,"for_":["PerformanceSoftNavigation"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"interactionId","type":"attribute","url":"#dom-performancesoftnavigation-interactionid"},
 "#dom-performancesoftnavigation-navigationtype": {"displayText":"navigationType","export":true,"for_":["PerformanceSoftNavigation"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"navigationType","type":"attribute","url":"#dom-performancesoftnavigation-navigationtype"},
@@ -2976,7 +2774,6 @@ let refsData = {
 "#get-the-current-interaction-context": {"displayText":"get the current interaction context","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"get the current interaction context","type":"dfn","url":"#get-the-current-interaction-context"},
 "#get-the-next-interactionid": {"displayText":"get the next interactionid","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"get the next interactionid","type":"dfn","url":"#get-the-next-interactionid"},
 "#get-the-paint-attribution-interaction-context": {"displayText":"get the paint attribution interaction context","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"get the paint attribution interaction context","type":"dfn","url":"#get-the-paint-attribution-interaction-context"},
-"#increment-the-current-navigation-id": {"displayText":"increment the current navigation id","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"increment the current navigation id","type":"dfn","url":"#increment-the-current-navigation-id"},
 "#interactioncontentfulpaint": {"displayText":"InteractionContentfulPaint","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"InteractionContentfulPaint","type":"interface","url":"#interactioncontentfulpaint"},
 "#interactioncontentfulpaint-context": {"displayText":"context","export":true,"for_":["InteractionContentfulPaint"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"context","type":"dfn","url":"#interactioncontentfulpaint-context"},
 "#interactioncontentfulpaint-largest-contentful-paint": {"displayText":"largest contentful paint","export":true,"for_":["InteractionContentfulPaint"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"largest contentful paint","type":"dfn","url":"#interactioncontentfulpaint-largest-contentful-paint"},
@@ -2998,7 +2795,6 @@ let refsData = {
 "#interactionpainttimingnodestate-interactionpainttimingnodestate": {"displayText":"interactionpainttimingnodestate","export":true,"for_":["InteractionPaintTimingNodeState"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"interactionpainttimingnodestate","type":"dfn","url":"#interactionpainttimingnodestate-interactionpainttimingnodestate"},
 "#interactionpainttimingnodestate-modification-id": {"displayText":"modification id","export":true,"for_":["InteractionPaintTimingNodeState"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"modification id","type":"dfn","url":"#interactionpainttimingnodestate-modification-id"},
 "#more-recent-than": {"displayText":"more recent than","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"more recent than","type":"dfn","url":"#more-recent-than"},
-"#performanceentry-navigation-id": {"displayText":"navigation id","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"navigation id","type":"dfn","url":"#performanceentry-navigation-id"},
 "#performancesoftnavigation": {"displayText":"PerformanceSoftNavigation","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"PerformanceSoftNavigation","type":"interface","url":"#performancesoftnavigation"},
 "#performancesoftnavigation-context": {"displayText":"context","export":true,"for_":["PerformanceSoftNavigation"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"context","type":"dfn","url":"#performancesoftnavigation-context"},
 "#process-a-new-attributed-contentful-paint-candidate": {"displayText":"process a new attributed contentful paint candidate","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"process a new attributed contentful paint candidate","type":"dfn","url":"#process-a-new-attributed-contentful-paint-candidate"},
@@ -3012,10 +2808,6 @@ let refsData = {
 "#update-the-interaction-context-for-a-document-and-its-descendants": {"displayText":"update the interaction context for a document and its descendants","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update the interaction context for a document and its descendants","type":"dfn","url":"#update-the-interaction-context-for-a-document-and-its-descendants"},
 "#update-the-interaction-context-for-a-node-and-its-descendants": {"displayText":"update the interaction context for a node and its descendants","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update the interaction context for a node and its descendants","type":"dfn","url":"#update-the-interaction-context-for-a-node-and-its-descendants"},
 "#update-the-interaction-contexts-for-an-event": {"displayText":"update the interaction contexts for an event","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update the interaction contexts for an event","type":"dfn","url":"#update-the-interaction-contexts-for-an-event"},
-"#window-current-navigation-id": {"displayText":"current navigation id","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"current navigation id","type":"dfn","url":"#window-current-navigation-id"},
-"#window-initial-navigation-id-value": {"displayText":"initial navigation id value","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"initial navigation id value","type":"dfn","url":"#window-initial-navigation-id-value"},
-"#window-navigation-count": {"displayText":"navigation count","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"navigation count","type":"dfn","url":"#window-navigation-count"},
-"#window-navigation-id-increment": {"displayText":"navigation id increment","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"navigation id increment","type":"dfn","url":"#window-navigation-id-increment"},
 "https://dom.spec.whatwg.org/#concept-document": {"displayText":"document","export":true,"for_":[],"level":"1","normative":true,"shortname":"dom","spec":"dom","status":"current","text":"document","type":"dfn","url":"https://dom.spec.whatwg.org/#concept-document"},
 "https://dom.spec.whatwg.org/#concept-document-url": {"displayText":"URL","export":true,"for_":["Document"],"level":"1","normative":true,"shortname":"dom","spec":"dom","status":"current","text":"url","type":"dfn","url":"https://dom.spec.whatwg.org/#concept-document-url"},
 "https://dom.spec.whatwg.org/#concept-element": {"displayText":"element","export":true,"for_":[],"level":"1","normative":true,"shortname":"dom","spec":"dom","status":"current","text":"element","type":"dfn","url":"https://dom.spec.whatwg.org/#concept-element"},
@@ -3039,7 +2831,6 @@ let refsData = {
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#window": {"displayText":"Window","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"Window","type":"interface","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm": {"displayText":"realm","export":true,"for_":["global object"],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"realm","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global": {"displayText":"relevant global object","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"relevant global object","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
-"https://html.spec.whatwg.org/multipage/webappapis.html#global-object": {"displayText":"global object","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"global object","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#global-object"},
 "https://infra.spec.whatwg.org/#64-bit-unsigned-integer": {"displayText":"64-bit unsigned integer","export":true,"for_":[],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"64-bit unsigned integer","type":"dfn","url":"https://infra.spec.whatwg.org/#64-bit-unsigned-integer"},
 "https://infra.spec.whatwg.org/#assert": {"displayText":"assert","export":true,"for_":[],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"assert","type":"dfn","url":"https://infra.spec.whatwg.org/#assert"},
 "https://infra.spec.whatwg.org/#list-iterate": {"displayText":"for each","export":true,"for_":["list","set"],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"for each","type":"dfn","url":"https://infra.spec.whatwg.org/#list-iterate"},
@@ -3071,7 +2862,6 @@ let refsData = {
 "https://w3c.github.io/largest-contentful-paint/#largest-contentful-paint-candidate": {"displayText":"largest contentful paint candidate","export":true,"for_":[],"level":"","normative":true,"shortname":"largest-contentful-paint","spec":"largest-contentful-paint","status":"anchor-block","text":"largest contentful paint candidate","type":"dfn","url":"https://w3c.github.io/largest-contentful-paint/#largest-contentful-paint-candidate"},
 "https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint": {"displayText":"LargestContentfulPaint","export":true,"for_":[],"level":"1","normative":true,"shortname":"largest-contentful-paint","spec":"largest-contentful-paint","status":"current","text":"LargestContentfulPaint","type":"interface","url":"https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint"},
 "https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint": {"displayText":"report largest contentful paint","export":true,"for_":[],"level":"","normative":true,"shortname":"largest-contentful-paint","spec":"largest-contentful-paint","status":"anchor-block","text":"report largest contentful paint","type":"dfn","url":"https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint"},
-"https://w3c.github.io/navigation-timing/#performancenavigationtiming": {"displayText":"PerformanceNavigationTiming","export":true,"for_":[],"level":"2","normative":true,"shortname":"navigation-timing","spec":"navigation-timing-2","status":"current","text":"PerformanceNavigationTiming","type":"interface","url":"https://w3c.github.io/navigation-timing/#performancenavigationtiming"},
 "https://w3c.github.io/paint-timing/#default-paint-timestamp": {"displayText":"default paint timestamp","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"","status":"anchor-block","text":"default paint timestamp","type":"dfn","url":"https://w3c.github.io/paint-timing/#default-paint-timestamp"},
 "https://w3c.github.io/paint-timing/#dom-painttimingmixin-presentationtime": {"displayText":"presentationTime","export":true,"for_":["PaintTimingMixin"],"level":"","normative":true,"shortname":"soft-navigations","spec":"","status":"anchor-block","text":"presentationTime","type":"attribute","url":"https://w3c.github.io/paint-timing/#dom-painttimingmixin-presentationtime"},
 "https://w3c.github.io/paint-timing/#exposed-for-paint-timing": {"displayText":"exposed for paint timing","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"exposed for paint timing","type":"dfn","url":"https://w3c.github.io/paint-timing/#exposed-for-paint-timing"},
@@ -3081,12 +2871,14 @@ let refsData = {
 "https://w3c.github.io/paint-timing/#pending-image-record": {"displayText":"pending image record","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"","status":"anchor-block","text":"pending image record","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record"},
 "https://w3c.github.io/paint-timing/#pending-image-record-element": {"displayText":"pending image record element","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"","status":"anchor-block","text":"pending image record element","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
 "https://w3c.github.io/paint-timing/#timing-eligible": {"displayText":"timing-eligible","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"timing-eligible","type":"dfn","url":"https://w3c.github.io/paint-timing/#timing-eligible"},
+"https://w3c.github.io/performance-timeline/#dfn-current-navigation-id": {"displayText":"current navigation id","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"anchor-block","text":"current navigation id","type":"dfn","url":"https://w3c.github.io/performance-timeline/#dfn-current-navigation-id"},
+"https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id": {"displayText":"increment the current navigation id","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"anchor-block","text":"increment the current navigation id","type":"dfn","url":"https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id"},
 "https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry": {"displayText":"queue a PerformanceEntry","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"anchor-block","text":"queue a performanceentry","type":"dfn","url":"https://w3c.github.io/performance-timeline/#dfn-queue-a-performanceentry"},
 "https://w3c.github.io/performance-timeline/#dom-performanceentry-duration": {"displayText":"duration","export":true,"for_":["PerformanceEntry"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"duration","type":"attribute","url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-duration"},
 "https://w3c.github.io/performance-timeline/#dom-performanceentry-entrytype": {"displayText":"entryType","export":true,"for_":["PerformanceEntry"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"entryType","type":"attribute","url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-entrytype"},
 "https://w3c.github.io/performance-timeline/#dom-performanceentry-name": {"displayText":"name","export":true,"for_":["PerformanceEntry"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"name","type":"attribute","url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-name"},
+"https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid": {"displayText":"navigationId","export":true,"for_":["PerformanceEntry"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"navigationId","type":"attribute","url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid"},
 "https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime": {"displayText":"startTime","export":true,"for_":["PerformanceEntry"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"startTime","type":"attribute","url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-starttime"},
-"https://w3c.github.io/performance-timeline/#performance-entry-buffer": {"displayText":"performance entry buffer","export":true,"for_":[],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"performance entry buffer","type":"dfn","url":"https://w3c.github.io/performance-timeline/#performance-entry-buffer"},
 "https://w3c.github.io/performance-timeline/#performanceentry": {"displayText":"PerformanceEntry","export":true,"for_":[],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"PerformanceEntry","type":"interface","url":"https://w3c.github.io/performance-timeline/#performanceentry"},
 "https://webidl.spec.whatwg.org/#Default": {"displayText":"Default","export":true,"for_":[],"level":"1","normative":true,"shortname":"webidl","spec":"webidl","status":"current","text":"Default","type":"extended-attribute","url":"https://webidl.spec.whatwg.org/#Default"},
 "https://webidl.spec.whatwg.org/#Exposed": {"displayText":"Exposed","export":true,"for_":[],"level":"1","normative":true,"shortname":"webidl","spec":"webidl","status":"current","text":"Exposed","type":"extended-attribute","url":"https://webidl.spec.whatwg.org/#Exposed"},
