@@ -223,7 +223,7 @@ The InteractionContext struct {#sec-interaction}
   * <dfn>first URL update timestamp</dfn>, a number, initially 0.
   * <dfn>first scroll timestamp</dfn>, a number, initially 0.
   * <dfn>first input timestamp</dfn>, a number, initially 0.
-  * <dfn>first contentful paint</dfn>, an {{InteractionContentfulPaint}} or null, initially null.
+  * <dfn>first contentful paint timing info</dfn>, a [=paint timing info=] or null, initially null.
   * <dfn>largest contentful paint</dfn>, an {{InteractionContentfulPaint}} or null, initially null.
   * <dfn>current largest contentful paint candidate</dfn>, a [=largest contentful paint candidate=]
     or null, initially null.
@@ -386,12 +386,17 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
   [=largest contentful paint candidate=] |lcpCandidate|, a [=Document=] |document|, an
   [=InteractionContext=] |interaction context|, and a [=paint timing info=] |paintTimingInfo|:
 
+  1. Let |renderTime| be the [=default paint timestamp=] for |paintTimingInfo|.
   1. If |interaction context|'s [=InteractionContext/first scroll timestamp=] is greater than 0 and
-     |lcpEntry|'s {{LargestContentfulPaint/renderTime}} is greater than |interaction context|'s
+     |renderTime| is greater than |interaction context|'s
      [=InteractionContext/first scroll timestamp=], return.
   1. If |interaction context|'s [=InteractionContext/first input timestamp=] is greater than 0 and
-     |lcpEntry|'s {{LargestContentfulPaint/renderTime}} is greater than |interaction context|'s
+     |renderTime| is greater than |interaction context|'s
      [=InteractionContext/first input timestamp=], return.
+  1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null:
+    1. Set |interaction context|'s [=InteractionContext/first contentful paint timing info=] to
+       |paintTimingInfo|.
+  1. [=Evaluate soft navigation emission=] given |document| and |interaction context|.
   1. Let |lcpEntry| be the result of [=creating a LargestContentfulPaint entry=] with
      |lcpCandidate|, |paintTimingInfo|, and |document|.
   1. Let |global| be |document|'s [=relevant global object=].
@@ -399,8 +404,6 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
   1. Let |icpEntry| be the result of [=creating an interaction contentful paint entry=] given
      |global|, |interaction context|, |lcpEntry|, and |paint timing info|.
   1. [=queue a performanceentry|Queue=] |icpEntry|.
-  1. If |interaction context|'s [=InteractionContext/first contentful paint=] is null:
-    1. Set |interaction context|'s [=InteractionContext/first contentful paint=] to |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/largest contentful paint=] to |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/current largest contentful paint candidate=]
      to |lcpCandidate|.
@@ -438,8 +441,7 @@ allows developers to monitor rendering updates for all interactions.
        [=InteractionContext/current largest contentful paint candidate=].
     1. If |newCandidate| is not null:
       1. [=Process a new attributed contentful paint candidate=] given |newCandidate|, |document|,
-         and |interaction context|, and |paintTimingInfo|.
-      1. [=Evaluate soft navigation emission=] given |document| and |interaction context|.
+         |interaction context|, and |paintTimingInfo|.
 </div>
 
 
@@ -634,7 +636,8 @@ conditions:
   1. If |interaction context|'s [=InteractionContext/emitted=] is true, return.
   1. If |document|'s [=document/active soft navigation candidate=] is not |interaction context|, return.
   1. If |interaction context|'s [=InteractionContext/first URL value=] is null, return.
-  1. If |interaction context|'s [=InteractionContext/first contentful paint=] is null, return.
+  1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
+     return.
   1. Let |window| be |document|'s [=relevant global object=].
   1. [=Increment the current navigation id=] given |window|.
   1. Let |entry| be the result of [=creating a soft navigation entry=] given |window| and
@@ -650,9 +653,10 @@ conditions:
   1. Let |entry| be a new {{PerformanceSoftNavigation}} object in |window|'s
      [=global object/realm=].
   1. Set |entry|'s [=PerformanceSoftNavigation/context=] to |interaction context|.
-  1. Let |first paint| be |interaction context|'s [=InteractionContext/first contentful paint=].
-  1. [=Assert=] |first paint| is not null.
-  1. Set |entry|'s associated [=paint timing info=] to |first paint|'s associated [=paint timing info=].
+  1. Let |first paint timing info| be |interaction context|'s
+     [=InteractionContext/first contentful paint timing info=].
+  1. [=Assert=] |first paint timing info| is not null.
+  1. Set |entry|'s associated [=paint timing info=] to |first paint timing info|.
   1. Return |entry|.
 </div>
 
