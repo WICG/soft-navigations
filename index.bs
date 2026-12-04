@@ -79,13 +79,18 @@ urlPrefix: https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html
     text: associated event; url: #performanceeventtiming-associated-event;
     text: has dispatched input event; url: #has-dispatched-input-event;
     text: interaction; url: #dfn-interaction;
-urlPrefix: https://w3c.github.io/paint-timing/
+urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
   type: dfn;
     text: previously reported paints; url: #previously-reported-paints;
     text: pending image record; url: #pending-image-record;
     text: pending image record element; url: #pending-image-record-element;
     text: paint timing info; url: #paint-timing-info;
     text: default paint timestamp; url: #default-paint-timestamp;
+    text: mark paint timing; url: #mark-paint-timing;
+    text: queue a paint-timed PerformanceEntry; url: #queue-a-paint-timed-performanceentry;
+    text: pending paint-timed entries; url: #pending-paint-timed-entries;
+  type: dfn; for: PaintTimingMixin;
+    text: paint timing info; url: #painttimingmixin-paint-timing-info;
   type: dfn; for: paint timing info;
     text: rendering update end time; url: #paint-timing-info-rendering-update-end-time;
     text: implementation-defined presentation time; url: #paint-timing-info-implementation-defined-presentation-time;
@@ -103,6 +108,7 @@ spec:dom; type:dfn; for:event; text:type;
 spec:hr-time-3; type:dfn; for:/; text:duration;
 spec:infra; type:dfn; for:/; text:set;
 spec:performance-timeline; type:attribute; text:navigationId
+spec:paint-timing; type:dfn; for:/; text:paint timing info
 </pre>
 
 <pre class=biblio>
@@ -231,6 +237,9 @@ The InteractionContext struct {#sec-interaction}
   * <dfn>first scroll timestamp</dfn>, a number, initially 0.
   * <dfn>first input timestamp</dfn>, a number, initially 0.
   * <dfn>first contentful paint timing info</dfn>, a [=paint timing info=] or null, initially null.
+  * <dfn>first contentful paint flushed</dfn>, a boolean, initially false.
+  * <dfn>pending soft navigation entry</dfn>, a {{PerformanceSoftNavigation}} or null, initially
+    null.
   * <dfn>largest contentful paint</dfn>, an {{InteractionContentfulPaint}} or null, initially null.
   * <dfn>current largest contentful paint candidate</dfn>, a [=largest contentful paint candidate=]
     or null, initially null.
@@ -393,24 +402,12 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
   [=largest contentful paint candidate=] |lcpCandidate|, a [=Document=] |document|, an
   [=InteractionContext=] |interaction context|, and a [=paint timing info=] |paintTimingInfo|:
 
-  1. Let |renderTime| be the [=default paint timestamp=] for |paintTimingInfo|.
-  1. If |interaction context|'s [=InteractionContext/first scroll timestamp=] is greater than 0 and
-     |renderTime| is greater than |interaction context|'s
-     [=InteractionContext/first scroll timestamp=], return.
-  1. If |interaction context|'s [=InteractionContext/first input timestamp=] is greater than 0 and
-     |renderTime| is greater than |interaction context|'s
-     [=InteractionContext/first input timestamp=], return.
-  1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null:
-    1. Set |interaction context|'s [=InteractionContext/first contentful paint timing info=] to
-       |paintTimingInfo|.
-  1. [=Evaluate soft navigation emission=] given |document| and |interaction context|.
   1. Let |lcpEntry| be the result of [=creating a LargestContentfulPaint entry=] with
      |lcpCandidate|, |paintTimingInfo|, and |document|.
   1. Let |global| be |document|'s [=relevant global object=].
-  1. Let |paint timing info| be |lcpEntry|'s associated [=paint timing info=].
   1. Let |icpEntry| be the result of [=creating an interaction contentful paint entry=] given
-     |global|, |interaction context|, |lcpEntry|, and |paint timing info|.
-  1. [=queue a performanceentry|Queue=] |icpEntry|.
+     |global|, |interaction context|, |lcpEntry|, and |paintTimingInfo|.
+  1. [=Queue a paint-timed PerformanceEntry=] given |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/largest contentful paint=] to |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/current largest contentful paint candidate=]
      to |lcpCandidate|.
@@ -442,13 +439,30 @@ allows developers to monitor rendering updates for all interactions.
       1. If |contextToCandidateSets| does not [=map/contain=] |interaction context|, then set
          |contextToCandidateSets|[|interaction context|] to « «», «» ».
       1. [=set/Append=] |element| to |contextToCandidateSets|[|interaction context|][1].
+  1. Let |paintTime| be |paintTimingInfo|'s [=paint timing info/rendering update end time=].
+  1. Let |candidatesToProcess| be a new [=/map=].
   1. [=map/For each=] |interaction context| → |candidateSets| in |contextToCandidateSets|:
+    1. If |interaction context|'s [=InteractionContext/first scroll timestamp=] is greater than 0
+       and |paintTime| is greater than |interaction context|'s
+       [=InteractionContext/first scroll timestamp=], continue.
+    1. If |interaction context|'s [=InteractionContext/first input timestamp=] is greater than 0
+       and |paintTime| is greater than |interaction context|'s
+       [=InteractionContext/first input timestamp=], continue.
     1. Let |newCandidate| be the result of [=computing a new largest contentful paint candidate=]
        given |document|, |candidateSets|[0], |candidateSets|[1], and |interaction context|'s
        [=InteractionContext/current largest contentful paint candidate=].
-    1. If |newCandidate| is not null:
-      1. [=Process a new attributed contentful paint candidate=] given |newCandidate|, |document|,
-         |interaction context|, and |paintTimingInfo|.
+    1. If |newCandidate| is null, continue.
+    1. Set |candidatesToProcess|[|interaction context|] to |newCandidate|.
+    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null:
+      1. Set |interaction context|'s [=InteractionContext/first contentful paint timing info=] to
+         |paintTimingInfo|.
+  1. [=map/For each=] |interaction context| → <var ignore>newCandidate</var> in
+     |candidatesToProcess|:
+    1. [=Evaluate soft navigation emission=] given |document|, |interaction context|, and
+       |paintTimingInfo|.
+  1. [=map/For each=] |interaction context| → |newCandidate| in |candidatesToProcess|:
+    1. [=Process a new attributed contentful paint candidate=] given |newCandidate|, |document|,
+       |interaction context|, and |paintTimingInfo|.
 </div>
 
 
@@ -605,9 +619,9 @@ The {{PerformanceEntry/entryType}} attribute's getter must return `"soft-navigat
 The {{PerformanceEntry/startTime}} attribute's getter must return [=this=]'s
 [=PerformanceSoftNavigation/context=]'s [=InteractionContext/start time=].
 
-The {{PerformanceEntry/duration}} attribute's getter must return the difference between [=this=]'s
-{{PaintTimingMixin/presentationTime}} and [=this=]'s [=PerformanceSoftNavigation/context=]'s
-[=InteractionContext/start time=] at the time of emission.
+The {{PerformanceEntry/duration}} attribute's getter must return the difference between the
+[=default paint timestamp=] for [=this=]'s [=PaintTimingMixin/paint timing info=] and [=this=]'s
+[=PerformanceSoftNavigation/context=]'s [=InteractionContext/start time=].
 
 When {{PerformanceSoftNavigation/toJSON()}} is called, run [=default toJSON steps=].
 
@@ -637,8 +651,9 @@ conditions:
  * A contentful paint occurs that is attributed to the same [=InteractionContext=].
 
 <div algorithm>
-  To <dfn>evaluate soft navigation emission</dfn> given a [=Document=] |document| and an
-  [=InteractionContext=] |interaction context|:
+  To <dfn>evaluate soft navigation emission</dfn> given a [=Document=] |document|, an
+  [=InteractionContext=] |interaction context|, and null or a [=paint timing info=]
+  |paintTimingInfo|:
 
   1. If |interaction context|'s [=InteractionContext/emitted=] is true, return.
   1. If |document|'s [=document/active soft navigation candidate=] is not |interaction context|, return.
@@ -649,8 +664,15 @@ conditions:
   1. [=Increment the current navigation id=] given |window|.
   1. Let |entry| be the result of [=creating a soft navigation entry=] given |window| and
      |interaction context|.
-  1. [=Emit a soft navigation entry=] given |entry|.
   1. Set |interaction context|'s [=InteractionContext/emitted=] to true.
+  1. If |paintTimingInfo| is not null:
+    1. [=Assert=] |entry|'s [=PaintTimingMixin/paint timing info=] is |paintTimingInfo|.
+    1. [=Queue a paint-timed PerformanceEntry=] given |entry|.
+  1. Otherwise, if |interaction context|'s [=InteractionContext/first contentful paint flushed=] is
+     false:
+    1. Set |interaction context|'s [=InteractionContext/pending soft navigation entry=] to |entry|.
+  1. Otherwise:
+    1. [=queue a performanceentry|Queue=] |entry|.
 </div>
 
 <div algorithm>
@@ -663,19 +685,33 @@ conditions:
   1. Let |first paint timing info| be |interaction context|'s
      [=InteractionContext/first contentful paint timing info=].
   1. [=Assert=] |first paint timing info| is not null.
-  1. Set |entry|'s associated [=paint timing info=] to |first paint timing info|.
+  1. Set |entry|'s [=PaintTimingMixin/paint timing info=] to |first paint timing info|.
   1. Return |entry|.
 </div>
 
 <div algorithm>
-  To <dfn>emit a soft navigation entry</dfn> given a {{PerformanceSoftNavigation}} |entry|:
+  To <dfn>handle paint timing flush for soft navigations</dfn> given a [=Document=] |document| and
+  a [=paint timing info=] |paintTimingInfo|:
 
-  1. [=queue a performanceentry|Queue=] |entry|.
+  1. [=map/For each=] <var ignore>interactionId</var> → |interaction context| in |document|'s
+     [=document/interaction id to interaction context=]:
+    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is not
+       |paintTimingInfo|, continue.
+    1. Set |interaction context|'s [=InteractionContext/first contentful paint flushed=] to true.
+    1. If |interaction context|'s [=InteractionContext/pending soft navigation entry=] is not null:
+      1. [=queue a performanceentry|Queue=] |interaction context|'s
+         [=InteractionContext/pending soft navigation entry=].
+      1. Set |interaction context|'s [=InteractionContext/pending soft navigation entry=] to null.
 </div>
 
 Note: The `navigationId` for this {{PerformanceSoftNavigation}} entry is set automatically when
 it is created, after [=increment the current navigation id=] runs, matching the default behavior of
-other {{PerformanceEntry}} types.
+other {{PerformanceEntry}} types. When queued via [=queue a paint-timed PerformanceEntry=],
+[=mark paint timing=] also stamps all pending entries for that paint with the final end-of-paint
+[=Window/current navigation id=] before exposing them to script. When a same-document commit occurs
+between the first contentful paint and its flush, storing the entry in
+[=InteractionContext/pending soft navigation entry=] preserves the newly incremented `navigationId`
+and avoids exposing `presentationTime` before the flush (and any coarsening wait) runs.
 
 <div algorithm>
   To <dfn>process a same document commit</dfn> given a [=Document=] |document|, [=string=] |url|,
@@ -692,7 +728,7 @@ other {{PerformanceEntry}} types.
     1. Set |interaction context|'s [=InteractionContext/first URL value=] to |url|.
     1. Set |interaction context|'s [=InteractionContext/navigation type=] to |navigation type|.
   1. Set |document|'s [=document/active soft navigation candidate=] to |interaction context|.
-  1. [=Evaluate soft navigation emission=] given |document| and |interaction context|.
+  1. [=Evaluate soft navigation emission=] given |document|, |interaction context|, and null.
 </div>
 
 
@@ -828,9 +864,11 @@ Paint Timing integration {#sec-paint-timing-integration}
 This specification extends the [[PAINT-TIMING]] specification to reset paint tracking for elements
 that have been modified by interactions and to trigger paint attribution for rendered documents.
 
-<div algorithm="mark paint timing changes 1">
-  Change [=mark paint timing=] to add the following step after step 1, given a {{Document}}
-  |document|:
+### Pre-paint ### {#sec-paint-timing-pre-paint}
+
+<div algorithm="mark paint timing pre-paint">
+  Before painting, change [=mark paint timing=] to add the following step after step 1, given a
+  {{Document}} |document|:
 
   1. [=Update the interaction context for a document and its descendants=] given |document|.
 </div>
@@ -838,15 +876,34 @@ that have been modified by interactions and to trigger paint attribution for ren
 Issue(w3c/paint-timing#126): [=Mark paint time=] mixes together steps that should come before and
 after the UA paints the document. The step added here is expected to occur before paint.
 
-<div algorithm="mark paint timing changes 2">
-  Change [=mark paint timing=] to add the following step after step 10.3 ([=report largest
-  contentful paint=]), given a {{Document}} |document|, a [=paint timing info=] |paintTimingInfo|,
-  an [=ordered set=] of [=pending image records=] |paintedImages|, and an [=ordered set=] of
-  [=/elements=] |paintedTextNodes|:
+### Post-paint ### {#sec-paint-timing-post-paint}
+
+<div algorithm="mark paint timing post-paint">
+  After painting and before timing flush (i.e., before [=pending paint-timed entries=] are cloned
+  and stamped), change [=mark paint timing=] to add the following step immediately after the step
+  that calls [=report largest contentful paint=], given a {{Document}} |document|, a
+  [=paint timing info=] |paintTimingInfo|, an [=ordered set=] of [=pending image records=]
+  |paintedImages|, and an [=ordered set=] of [=/elements=] |paintedTextNodes|:
 
   1. [=Report interaction contentful paints and soft navigations=] given |document|,
      |paintTimingInfo|, |paintedImages|, and |paintedTextNodes|.
 </div>
+
+### Timing flush ### {#sec-paint-timing-flush}
+
+<div algorithm="mark paint timing flush">
+  Change [=mark paint timing=] to append the following step to
+  <var ignore>flushPaintTimings</var>, given a {{Document}} |document| and a [=paint timing info=]
+  |paintTimingInfo|:
+
+  1. [=Handle paint timing flush for soft navigations=] given |document| and |paintTimingInfo|.
+</div>
+
+Note: <var ignore>flushPaintTimings</var> runs after presentation feedback and any coarsening wait
+complete (or synchronously at the end of [=mark paint timing=] if the user agent does not support
+implementation-defined presentation times).
+
+### Helper algorithms ### {#sec-paint-timing-helpers}
 
 Add the following algorithm:
 
