@@ -401,29 +401,28 @@ detected, independently of whether the interaction eventually results in a soft 
 allows developers to monitor rendering updates for all interactions.
 
 <div algorithm>
-  To <dfn>report interaction contentful paints and soft navigations</dfn> given a {{Document}}
-  |document|, a [=paint timing info=] |paintTimingInfo|, an [=ordered set=] of
-  [=pending image records=] |paintedImages|, and an [=ordered set=] of [=/elements=]
-  |paintedTextNodes|:
+  To <dfn>compute new attributed contentful paint candidates</dfn> given a {{Document}} |document|,
+  a [=paint timing info=] |paintTimingInfo|, an [=ordered set=] of [=pending image records=]
+  |paintedImages|, and an [=ordered set=] of [=/elements=] |paintedTextNodes|:
 
   1. Let |contextToCandidateSets| be a new [=/map=].
   1. [=set/For each=] |record| of |paintedImages|:
     1. Let |element| be |record|'s [=pending image record element|element=].
-    1. Let |interaction context| be the result of [=getting the paint attribution interaction context=]
-       for |element|.
-    1. If |interaction context| is not null:
-      1. If |contextToCandidateSets| does not [=map/contain=] |interaction context|, then set
-         |contextToCandidateSets|[|interaction context|] to « «», «» ».
-      1. [=set/Append=] |record| to |contextToCandidateSets|[|interaction context|][0].
+    1. Let |interaction context| be the result of [=getting the paint attribution interaction
+       context=] for |element|.
+    1. If |interaction context| is null, continue.
+    1. If |contextToCandidateSets| does not [=map/contain=] |interaction context|, then set
+       |contextToCandidateSets|[|interaction context|] to « «», «» ».
+    1. [=set/Append=] |record| to |contextToCandidateSets|[|interaction context|][0].
   1. [=set/For each=] |element| of |paintedTextNodes|:
-    1. Let |interaction context| be the result of [=getting the paint attribution interaction context=]
-       for |element|.
-    1. If |interaction context| is not null:
-      1. If |contextToCandidateSets| does not [=map/contain=] |interaction context|, then set
-         |contextToCandidateSets|[|interaction context|] to « «», «» ».
-      1. [=set/Append=] |element| to |contextToCandidateSets|[|interaction context|][1].
+    1. Let |interaction context| be the result of [=getting the paint attribution interaction
+       context=] for |element|.
+    1. If |interaction context| is null, continue.
+    1. If |contextToCandidateSets| does not [=map/contain=] |interaction context|, then set
+       |contextToCandidateSets|[|interaction context|] to « «», «» ».
+    1. [=set/Append=] |element| to |contextToCandidateSets|[|interaction context|][1].
   1. Let |paintTime| be |paintTimingInfo|'s [=paint timing info/rendering update end time=].
-  1. Let |candidatesToProcess| be a new [=/map=].
+  1. Let |candidates| be a new [=/map=].
   1. [=map/For each=] |interaction context| → |candidateSets| in |contextToCandidateSets|:
     1. If |interaction context|'s [=InteractionContext/first scroll timestamp=] is greater than 0
        and |paintTime| is greater than |interaction context|'s
@@ -434,18 +433,8 @@ allows developers to monitor rendering updates for all interactions.
     1. Let |newCandidate| be the result of [=computing a new largest contentful paint candidate=]
        given |document|, |candidateSets|[0], |candidateSets|[1], and |interaction context|'s
        [=InteractionContext/current largest contentful paint candidate=].
-    1. If |newCandidate| is null, continue.
-    1. Set |candidatesToProcess|[|interaction context|] to |newCandidate|.
-    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null:
-      1. Set |interaction context|'s [=InteractionContext/first contentful paint timing info=] to
-         |paintTimingInfo|.
-  1. [=map/For each=] |interaction context| → <var ignore>newCandidate</var> in
-     |candidatesToProcess|:
-    1. [=Evaluate soft navigation emission=] given |document|, |interaction context|, and
-       |paintTimingInfo|.
-  1. [=map/For each=] |interaction context| → |newCandidate| in |candidatesToProcess|:
-    1. [=Process a new attributed contentful paint candidate=] given |newCandidate|, |document|,
-       |interaction context|, and |paintTimingInfo|.
+    1. If |newCandidate| is not null, set |candidates|[|interaction context|] to |newCandidate|.
+  1. Return |candidates|.
 </div>
 
 
@@ -872,6 +861,24 @@ after the UA paints the document. The step added here is expected to occur befor
 
   1. [=Report interaction contentful paints and soft navigations=] given |document|,
      |paintTimingInfo|, |paintedImages|, and |paintedTextNodes|.
+</div>
+
+<div algorithm>
+  To <dfn>report interaction contentful paints and soft navigations</dfn> given a {{Document}}
+  |document|, a [=paint timing info=] |paintTimingInfo|, an [=ordered set=] of
+  [=pending image records=] |paintedImages|, and an [=ordered set=] of [=/elements=]
+  |paintedTextNodes|:
+
+  1. Let |candidates| be the result of [=computing new attributed contentful paint candidates=]
+     given |document|, |paintTimingInfo|, |paintedImages|, and |paintedTextNodes|.
+  1. [=map/For each=] |interaction context| → <var ignore>candidate</var> in |candidates|:
+    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
+       set it to |paintTimingInfo|.
+    1. [=Evaluate soft navigation emission=] given |document|, |interaction context|, and
+       |paintTimingInfo|.
+  1. [=map/For each=] |interaction context| → |candidate| in |candidates|:
+    1. [=Process a new attributed contentful paint candidate=] given |candidate|, |document|,
+       |interaction context|, and |paintTimingInfo|.
 </div>
 
 ### Timing flush ### {#sec-paint-timing-flush}
