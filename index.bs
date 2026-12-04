@@ -84,20 +84,9 @@ urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
     text: previously reported paints; url: #previously-reported-paints;
     text: pending image record; url: #pending-image-record;
     text: pending image record element; url: #pending-image-record-element;
-    text: paint timing info; url: #paint-timing-info;
-    text: default paint timestamp; url: #default-paint-timestamp;
     text: mark paint timing; url: #mark-paint-timing;
     text: queue a paint-timed PerformanceEntry; url: #queue-a-paint-timed-performanceentry;
     text: pending paint-timed entries; url: #pending-paint-timed-entries;
-  type: dfn; for: PaintTimingMixin;
-    text: paint timing info; url: #painttimingmixin-paint-timing-info;
-  type: dfn; for: paint timing info;
-    text: rendering update end time; url: #paint-timing-info-rendering-update-end-time;
-    text: implementation-defined presentation time; url: #paint-timing-info-implementation-defined-presentation-time;
-  type: interface; text: PaintTimingMixin; url: #paint-timing-mixin;
-  type: attribute; for: PaintTimingMixin;
-    text: paintTime; url: #dom-painttimingmixin-painttime;
-    text: presentationTime; url: #dom-painttimingmixin-presentationtime;
 </pre>
 <pre class=link-defaults>
 spec:dom; type:dfn; text:element;
@@ -352,7 +341,6 @@ InteractionContentfulPaint includes PaintTimingMixin;
 Each {{InteractionContentfulPaint}} has:
  * An associated <dfn>context</dfn>, an [=InteractionContext=].
  * An associated <dfn>largest contentful paint</dfn>, a {{LargestContentfulPaint}} entry.
- * An associated [=paint timing info=].
 
 The {{largestContentfulPaint}} attribute's getter must return [=this=]'s
 [=InteractionContentfulPaint/largest contentful paint=].
@@ -368,7 +356,7 @@ The {{PerformanceEntry/startTime}} attribute's getter must return [=this=]'s
 [=InteractionContentfulPaint/context=]'s [=InteractionContext/start time=].
 
 The {{PerformanceEntry/duration}} attribute's getter must return the difference between the
-[=default paint timestamp=] for [=this=]'s [=paint timing info=] and [=this=]'s
+[=default paint timestamp=] for [=this=]'s [=PaintTimingMixin/paint timing info=] and [=this=]'s
 [=InteractionContentfulPaint/context=]'s [=InteractionContext/start time=].
 
 When {{InteractionContentfulPaint/toJSON()}} is called, run [=default toJSON steps=].
@@ -385,15 +373,13 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
 -----------------
 
 <div algorithm>
-  To <dfn>create an interaction contentful paint entry</dfn>, given a {{Window}} |window|, an
-  [=InteractionContext=] |interaction context|, a {{LargestContentfulPaint}} |lcpEntry|, and a
-  [=paint timing info=] |paintTimingInfo|:
+  To <dfn>create an interaction contentful paint entry</dfn> given a {{Window}} |window|, an
+  [=InteractionContext=] |interaction context|, and a {{LargestContentfulPaint}} |lcpEntry|:
 
   1. Let |entry| be a new {{InteractionContentfulPaint}} object in |window|'s
      [=global object/realm=].
   1. Set |entry|'s [=InteractionContentfulPaint/context=] to |interaction context|.
   1. Set |entry|'s [=InteractionContentfulPaint/largest contentful paint=] to |lcpEntry|.
-  1. Set |entry|'s associated [=paint timing info=] to |paintTimingInfo|.
   1. Return |entry|.
 </div>
 
@@ -406,7 +392,7 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
      |lcpCandidate|, |paintTimingInfo|, and |document|.
   1. Let |global| be |document|'s [=relevant global object=].
   1. Let |icpEntry| be the result of [=creating an interaction contentful paint entry=] given
-     |global|, |interaction context|, |lcpEntry|, and |paintTimingInfo|.
+     |global|, |interaction context|, and |lcpEntry|.
   1. [=Queue a paint-timed PerformanceEntry=] given |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/largest contentful paint=] to |icpEntry|.
   1. Set |interaction context|'s [=InteractionContext/current largest contentful paint candidate=]
@@ -600,7 +586,6 @@ PerformanceSoftNavigation includes PaintTimingMixin;
 
 Each {{PerformanceSoftNavigation}} has:
  * An associated <dfn>context</dfn>, an [=InteractionContext=].
- * An associated [=paint timing info=].
 
 The {{navigationType}} attribute's getter must return [=this=]'s
 [=PerformanceSoftNavigation/context=]'s [=InteractionContext/navigation type=].
