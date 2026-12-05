@@ -35,12 +35,14 @@ urlPrefix: https://html.spec.whatwg.org/multipage/browsing-the-web.html; spec: H
     text: append session history synchronous navigation steps; url: #tn-append-session-history-sync-nav-steps;
     text: navigate to a fragment; url: #navigate-fragid;
     text: session history entry url; url: #she-url;
+    text: URL and history update steps; url: #url-and-history-update-steps;
 urlPrefix: https://html.spec.whatwg.org/multipage/scripting.html; spec: HTML;
   type: dfn; text: prepare the script element; url: #prepare-the-script-element;
 urlPrefix: https://html.spec.whatwg.org/multipage/web-messaging.html; spec: HTML;
   type: dfn; text: message port post message steps; url: #message-port-post-message-steps;
 urlPrefix: https://html.spec.whatwg.org/multipage/nav-history-apis.html; spec: HTML;
-  type: dfn; text: shared history push/replace steps; url: #shared-history-push/replace-steps;
+  type: dfn;
+    text: shared history push/replace state steps; url: #shared-history-push/replace-state-steps;
 urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
   type: dfn;
     text: event dispatch; url: #concept-event-dispatch;
@@ -791,11 +793,11 @@ HTML integration {#sec-html}
   the target entry's [=session history entry url|url=], and "{{NavigationType/traverse}}".
 </div>
 <br>
-<div algorithm="additions to shared history push/replace steps">
-  In the [shared history push/replace steps](https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-steps)
-  (as defined in [[HTML]]), after the URL is updated, [=process a same document commit=] given the
-  [=Document=], the new URL, and the operation type (either "{{NavigationType/push}}" or
-  "{{NavigationType/replace}}").
+<div algorithm="additions to shared history push/replace state steps">
+  In <a>shared history push/replace state steps</a> (as defined in [[HTML]]), after the `navigate`
+  event check succeeds and immediately before running [=URL and history update steps=], [=process a
+  same document commit=] given the [=Document=], the new URL, and the operation type (either
+  "{{NavigationType/push}}" or "{{NavigationType/replace}}").
 </div>
 
 
