@@ -177,18 +177,15 @@ immediately upon every URL modification; instead, the transition is deferred unt
 For a detailed discussion of the design trade-offs, attribution rules, and edge cases, see
 the [[PERFORMANCE-TIMELINE]] issue
 [comment](https://github.com/w3c/performance-timeline/issues/182#issuecomment-4460611895).
-</div>
 
-
-Navigation ID {#sec-nav-id}
----------------------------
-
-The {{PerformanceEntry/navigationId}} attribute, {{Window}}'s [=Window/current navigation id=], and
-the [=increment the current navigation id=] algorithm are defined in [[PERFORMANCE-TIMELINE]]. When
-this specification [=evaluate soft navigation emission|evaluates soft navigation emission=], it
-calls [=increment the current navigation id=] before [=create a soft navigation entry|creating=]
-the {{PerformanceSoftNavigation}} entry, so that the entry and subsequently created
+Note: The {{PerformanceEntry/navigationId}} attribute, {{Window}}'s
+[=Window/current navigation id=], and the [=increment the current navigation id=] algorithm are
+defined in [[PERFORMANCE-TIMELINE]]. When this specification
+[=evaluate soft navigation emission|evaluates soft navigation emission=], it calls
+[=increment the current navigation id=] before [=create a soft navigation entry|creating=] the
+{{PerformanceSoftNavigation}} entry, so that the entry and subsequently created
 {{PerformanceEntry}} objects share the new identifier.
+</div>
 
 
 Interaction Infrastructure {#sec-infrastructure}
@@ -227,8 +224,8 @@ The InteractionContext struct {#sec-interaction}
   <dfn>InteractionContext</dfn> is a [=struct=] used to maintain the data required to detect a soft
   navigation from a single interaction. It has the following [=struct/items=]:
 
-  * <dfn>id</dfn>, a [=64-bit unsigned integer=] respresenting the {{PerformanceEventTiming/interactionId}}
-    associated with this context.
+  * <dfn>id</dfn>, a [=64-bit unsigned integer=] representing the
+    {{PerformanceEventTiming/interactionId}} associated with this context.
   * <dfn>context document</dfn>, a [=Document=].
   * <dfn>start time</dfn>, a number.
   * <dfn>navigation type</dfn>, a {{NavigationType}} or null, initially null.
@@ -244,7 +241,7 @@ The InteractionContext struct {#sec-interaction}
   * <dfn>current largest contentful paint candidate</dfn>, a [=largest contentful paint candidate=]
     or null, initially null.
   * <dfn>last URL value</dfn>, a string or null, initially null.
-  * <dfn>emitted</dfn>, a boolean, initially false.
+  * <dfn>committed</dfn>, a boolean, initially false.
 </div>
 
 Note: Future versions of this specification might track all URL updates that occur during an
@@ -315,7 +312,7 @@ Infrastructure Algorithms {#sec-infra-algos}
   1. Let |document| be |event|'s [=relevant global object=]'s [=associated Document=].
   1. [=Update the interaction contexts for an event=] given |document| and |event|.
   1. Let |interaction context| be the result of [=get or create the context for an
-     interaction|getting or createing the context for an interaction=] given |document| and
+     interaction|getting or creating the context for an interaction=] given |document| and
      |timing entry|.
   1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to
      |interaction context|.
@@ -501,7 +498,7 @@ Interaction Contentful Paint Attribution {#sec-interaction-contentful-paint-attr
   To <dfn>record a node as modified for interaction paint timing</dfn> given a [=Node=]
   |target node|:
 
-  1. Let |document| be |node|'s [=Node/node document=].
+  1. Let |document| be |target node|'s [=Node/node document=].
   1. If |target node| is not [=exposed for paint timing=] given |document|, return.
   1. Let |interaction context| be the result of [=getting the current interaction context=] given
      |document|.
@@ -514,11 +511,11 @@ Interaction Contentful Paint Attribution {#sec-interaction-contentful-paint-attr
   1. If |previous node state| is not null and |previous node state|'s
      [=InteractionPaintTimingNodeState/modification id=] equals |document|'s
      [=document/current modification generation id=], return.
-  1. Let |node state| to a new [=InteractionPaintTimingNodeState=].
+  1. Let |node state| be a new [=InteractionPaintTimingNodeState=].
   1. Set |node state|'s [=InteractionPaintTimingNodeState/context=] to |interaction context|.
   1. Set |node state|'s [=InteractionPaintTimingNodeState/modification id=] to
      |document|'s [=document/current modification generation id=].
-  1. [=map/Set=] |document|'s [=document/marked node state=][|node|] to |node state|.
+  1. [=map/Set=] |document|'s [=document/marked node state=][|target node|] to |node state|.
   1. Set |document|'s [=document/is interaction paint timing dirty=] to true.
 </div>
 
@@ -536,29 +533,31 @@ Interaction Contentful Paint Attribution {#sec-interaction-contentful-paint-attr
   |node| and an [=InteractionPaintTimingNodeState=] |inherited node state| or null:
 
   1. Let |document| be |node|'s [=Node/node document=].
-  1. Let |node state| be |document|'s [=document/marked node state=][|node|] [=map/with default=] null.
+  1. Let |node state| be |document|'s [=document/marked node state=][|node|]
+     [=map/with default=] null.
   1. If |node state| is not null:
     1. If |node state| is [=more recent than=] |inherited node state|:
-        1. Set |inherited node state| to |node state|.
-        1. If |node| is a {{Text}} [=node=], then [=map/remove=] |document|'s
-           [=document/marked node state=][|node|].
+      1. Set |inherited node state| to |node state|.
+      1. If |node| is a {{Text}} [=node=], then [=map/remove=] |document|'s
+         [=document/marked node state=][|node|].
     1. Otherwise, [=map/remove=] |document|'s [=document/marked node state=][|node|].
   1. If |inherited node state| is not null and |node| is [=timing-eligible=]:
     1. Let |attribution element| be the result of [=getting the attribution element=] for |node|.
-    1. Let |previous propagated state| be [=document/propagated node state=][|attribution element|]
-       [=map/with default=] null.
+    1. Let |previous propagated state| be |document|'s
+       [=document/propagated node state=][|attribution element|] [=map/with default=] null.
     1. If |inherited node state| is [=more recent than=] |previous propagated state|:
-        1. Set [=document/propagated node state=][|attribution element|] to |inherited node state|.
-        1. If |previous propagated state| is null or |previous propagated state|'s
-           [=InteractionPaintTimingNodeState/context=] is not equal to |inherited node state|'s
-           [=InteractionPaintTimingNodeState/context=], then [=reset paint tracking=] for
-           |attribution element|.
+      1. Set |document|'s [=document/propagated node state=][|attribution element|] to
+         |inherited node state|.
+      1. If |previous propagated state| is null or |previous propagated state|'s
+         [=InteractionPaintTimingNodeState/context=] is not equal to |inherited node state|'s
+         [=InteractionPaintTimingNodeState/context=], then [=reset paint tracking=] for
+         |attribution element|.
   1. [=set/For each=] [=tree/child=] |child node| of |node|,
      [=update the interaction context for a node and its descendants=] given |child node| and
      |inherited node state|.
 </div>
 
-Note: For simplicity, this algorithm walks the entire DOM whenever the propagated state needs to to
+Note: For simplicity, this algorithm walks the entire DOM whenever the propagated state needs to
 be reprocessed. This can be optimized to only process parts of the DOM that are paintable, e.g.
 subtrees that are known to be non-visible or skipped by existing mechanisms like
 `content-visibility` or CSS containment could also be skipped during this process, as long as they
@@ -655,8 +654,9 @@ conditions:
   [=InteractionContext=] |interaction context|, and null or a [=paint timing info=]
   |paintTimingInfo|:
 
-  1. If |interaction context|'s [=InteractionContext/emitted=] is true, return.
-  1. If |document|'s [=document/active soft navigation candidate=] is not |interaction context|, return.
+  1. If |interaction context|'s [=InteractionContext/committed=] is true, return.
+  1. If |document|'s [=document/active soft navigation candidate=] is not |interaction context|,
+     return.
   1. If |interaction context|'s [=InteractionContext/first URL value=] is null, return.
   1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
      return.
@@ -664,7 +664,7 @@ conditions:
   1. [=Increment the current navigation id=] given |window|.
   1. Let |entry| be the result of [=creating a soft navigation entry=] given |window| and
      |interaction context|.
-  1. Set |interaction context|'s [=InteractionContext/emitted=] to true.
+  1. Set |interaction context|'s [=InteractionContext/committed=] to true.
   1. If |paintTimingInfo| is not null:
     1. [=Assert=] |entry|'s [=PaintTimingMixin/paint timing info=] is |paintTimingInfo|.
     1. [=Queue a paint-timed PerformanceEntry=] given |entry|.
@@ -722,7 +722,7 @@ and avoids exposing `presentationTime` before the flush (and any coarsening wait
      |document|.
   1. If |interaction context| is null, return.
   1. Set |interaction context|'s [=InteractionContext/last URL value=] to |url|.
-  1. If |interaction context|'s [=InteractionContext/first URL update timestamp=] is null:
+  1. If |interaction context|'s [=InteractionContext/first URL value=] is null:
     1. Set |interaction context|'s [=InteractionContext/first URL update timestamp=] to the
        [=current high resolution time=] given |document|'s [=relevant global object=].
     1. Set |interaction context|'s [=InteractionContext/first URL value=] to |url|.
@@ -747,7 +747,7 @@ Each [=document=] has an <dfn for=document>active soft navigation candidate</dfn
 [=InteractionContext=] or null, initially null.
 
 Each [=document=] has a <dfn for=document>current modification generation id</dfn>, a
-[=64-bit unsigned integer=] initilized to 0.
+[=64-bit unsigned integer=] initialized to 0.
 
 Note: The [=document/current modification generation id=] changes when a relevant DOM modification
 occurs with a different [=InteractionContext=] from the previous modification. This allows grouping
@@ -873,7 +873,7 @@ that have been modified by interactions and to trigger paint attribution for ren
   1. [=Update the interaction context for a document and its descendants=] given |document|.
 </div>
 
-Issue(w3c/paint-timing#126): [=Mark paint time=] mixes together steps that should come before and
+Issue(w3c/paint-timing#126): [=Mark paint timing=] mixes together steps that should come before and
 after the UA paints the document. The step added here is expected to occur before paint.
 
 ### Post-paint ### {#sec-paint-timing-post-paint}
@@ -927,10 +927,6 @@ Add the following algorithm:
      [=containing block=] of |node|.
   1. Otherwise, return [=node=].
 </div>
-
-Largest Contentful Paint (LCP) integration {#sec-lcp-integration}
------------------
-
 
 Security & privacy considerations {#priv-sec}
 ===============================================
