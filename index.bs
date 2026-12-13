@@ -756,6 +756,8 @@ DOM integration {#sec-dom-integration}
 
    * The `class` or `style` attribute of an element is modified.
    * A resource attribute (such as `src` on an `img` or `video` element) is modified.
+   * The [=CharacterData/data=] of a {{Text}} [=node=] is modified (via [=replace data=]).
+   * The rendered value of a form control (such as an `input` element's value) is modified.
 
   Run the following steps:
 
@@ -940,9 +942,10 @@ Add the following algorithm:
   1. Reset the image element tracking |node|.
 </div>
 
-Issue: This is a placeholder algorithm. We need to allow repaints for relevant elements, but the
-repaints should not affect Element Timing or LCP. Text and images have different mechanisms for
-detecting when a relevant paint has occurred, and both will need to be updated to support repaints.
+Issue(WICG/soft-navigations#55): This is a placeholder algorithm. We need to allow repaints for
+relevant elements, but the repaints should not affect Element Timing or LCP. Text and images have
+different mechanisms for detecting when a relevant paint has occurred, and both will need to be
+updated to support repaints.
 
 Add the following algorithm:
 
