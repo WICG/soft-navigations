@@ -82,26 +82,46 @@ Introduction {#sec-intro}
 <div class="non-normative">
 <em>This section is non-normative.</em>
 
-Modern web applications often dynamically update content in response to user interactions without
-performing a full page navigation. These interaction-initiated effects—such as structural DOM
-modifications, contentful paints, and history state changes—have historically been difficult to
-measure and attribute to the correct user actions.
+Modern web applications frequently update content dynamically in response to user interactions
+without performing a full page navigation. These interaction-initiated updates range from in-place
+UI changes (such as switching tabs, opening dialogs, or loading filtered results) to full
+same-document route transitions ("soft navigations") in Single Page Applications (SPAs).
 
-Consider a typical Single Page Application pattern: a user clicks a product link, which triggers a
-`click` event handler. This handler initiates a network `fetch()` for product details. When the
-response arrives, a callback is executed that dynamically injects the new content into the DOM and
-uses the History or Navigation API to update the URL. While this appears to the user as a
-navigation, existing metrics like Largest Contentful Paint (LCP) ([[LARGEST-CONTENTFUL-PAINT]]) only
-measure the initial page load, and Interaction to Next Paint (INP) only measures the immediate
-visual feedback of the click itself, leaving the significant subsequent rendering and "soft"
-navigation uncaptured.
+Consider a typical SPA pattern: a user clicks a product link, triggering a `click` event handler
+that initiates a `fetch()` for product details. When the response arrives, a callback injects the
+new content into the DOM and updates the URL via the History or Navigation API. Existing metrics
+leave this experience unmeasured: Largest Contentful Paint ([[LARGEST-CONTENTFUL-PAINT]]) only
+covers the initial page load, and Interaction to Next Paint (INP) only measures the immediate next
+paint after the click, missing the asynchronous rendering and route transition that follow.
 
-This specification leverages the [[EVENT-TIMING]] API to define interactions and the
-[[ASYNC-CONTEXT]] proposal to track causality across asynchronous task boundaries, mapping modified
-DOM nodes to interactions, enabling attribution of contentful paints to interactions that caused
-them. It defines how browsers can identify and report these effects, including "Soft Navigations,"
-by integrating with [[PAINT-TIMING]] and [[LARGEST-CONTENTFUL-PAINT]] to attribute rendering changes
-to the performance timeline.
+This specification defines two distinct, layered APIs to address these use cases:
+
+ * <strong>{{InteractionContentfulPaint}} (ICP)</strong> measures the contentful paints attributed
+   to a user interaction, regardless of whether the URL changes.
+ * <strong>{{PerformanceSoftNavigation}} (Soft Navigations)</strong> detects same-document
+   navigations by combining an interaction-attributed URL change with an interaction-attributed
+   contentful paint, and slices the performance timeline accordingly.
+
+Both APIs are built on a shared causal-attribution foundation layered across several platform
+specifications:
+
+ 1. **Interaction detection** ([[EVENT-TIMING]], [[DOM]]): Hooks into [[DOM]] [=event dispatch=]
+    via [[EVENT-TIMING]] to identify user interactions (extended to include user-initiated
+    navigation events such as `navigate`, `popstate`, and `hashchange`), associating each
+    interaction with an [=InteractionContext=].
+ 1. **Async causality propagation** ([[ASYNC-CONTEXT]]): Stores the active [=InteractionContext=] in
+    an internal `AsyncContext.Variable` so asynchronous continuations (`fetch()`, `setTimeout()`,
+    `await`, etc.) remain attributed back to the initiating interaction.
+ 1. **Parallel API layers:**
+    * <strong>For {{InteractionContentfulPaint}}:</strong> Observes [[DOM]] modifications performed
+      under an active [=InteractionContext=] to attribute modified subtrees to that interaction (a
+      model that aligns with [[CONTAINER-TIMING]]), then integrates with [[PAINT-TIMING]] and
+      [[LARGEST-CONTENTFUL-PAINT]] to compute and report attributed contentful paints.
+    * <strong>For {{PerformanceSoftNavigation}}:</strong> Observes [[HTML]] same-document history
+      commits performed under an active [=InteractionContext=], and combines an attributed URL
+      change with an attributed contentful paint from ICP to confirm a [=soft navigation=] and
+      advance the document's [=Window/current navigation id=] in [[PERFORMANCE-TIMELINE]].
+
 </div>
 
 Performance Timeline Slicing {#sec-timeline-slicing}
