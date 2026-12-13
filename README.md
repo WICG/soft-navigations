@@ -9,6 +9,7 @@
 ## Participate
 - [Issue tracker](https://github.com/WICG/soft-navigations/issues)
 - [Specification](https://wicg.github.io/soft-navigations/)
+- [Preserving Interaction Context Across Coalesced Framework Schedulers](framework-context-propagation.md)
 
 ## Introduction
 
