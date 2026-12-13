@@ -190,7 +190,6 @@ The InteractionContext struct {#sec-interaction}
   * <dfn>navigation type</dfn>, a {{NavigationType}} or null, initially null.
   * <dfn>first URL value</dfn>, a string or null, initially null.
   * <dfn>first URL update timestamp</dfn>, a number, initially 0.
-  * <dfn>last URL value</dfn>, a string or null, initially null.
 
   Contentful paint state:
   * <dfn>first contentful paint timing info</dfn>, a [=paint timing info=] or null, initially null.
@@ -205,11 +204,10 @@ The InteractionContext struct {#sec-interaction}
     null.
 </div>
 
-Note: Future versions of this specification might track all URL updates that occur during an
-interaction context to provide a more complete history of the navigation. The **last URL value** is
-tracked internally to ensure accurate attribution of effects back to the final state of the
-interaction, even if only the **first URL value** is currently exposed in the
-{{PerformanceSoftNavigation}}'s name.
+Note: Only the [=InteractionContext/first URL value=] is currently exposed as
+{{PerformanceSoftNavigation}}'s {{PerformanceEntry/name}}. Future versions of this specification
+might track additional URL updates or previous-URL metadata to provide a more complete history of
+the navigation.
 
 
 Per-Document State {#sec-html-document}
@@ -651,7 +649,6 @@ conditions:
   1. Let |interaction context| be the result of [=getting the current interaction context=] given
      |document|.
   1. If |interaction context| is null, return.
-  1. Set |interaction context|'s [=InteractionContext/last URL value=] to |url|.
   1. If |interaction context|'s [=InteractionContext/first URL value=] is null:
     1. Set |interaction context|'s [=InteractionContext/first URL update timestamp=] to the
        [=current high resolution time=] given |document|'s [=relevant global object=].
