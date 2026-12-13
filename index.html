@@ -6,7 +6,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://wicg.github.io/soft-navigations/" rel="canonical">
-  <meta content="648e361f071a8b132db68ea23f69634ff27c1dc7" name="revision">
+  <meta content="d669adb727914653b0a0226ce3bf2fee78a7f252" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -1055,17 +1055,15 @@ in terms of recency and optimizing which nodes need to be tracked.</p>
    <h3 class="heading settled" data-level="3.4" id="sec-infra-algos"><span class="secno">3.4. </span><span class="content">Infrastructure Algorithms</span><a class="self-link" href="#sec-infra-algos"></a></h3>
    <div class="algorithm" data-algorithm="set the current interaction context for event dispatch">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="set-the-current-interaction-context-for-event-dispatch">set the current interaction context for event dispatch</dfn> given null or a
-  <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#performanceeventtiming" id="ref-for-performanceeventtiming">PerformanceEventTiming</a></code> object <var>timing entry</var>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="set-the-current-interaction-context-for-event-dispatch">set the current interaction context for event dispatch</dfn> given a
+  <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#performanceeventtiming" id="ref-for-performanceeventtiming">PerformanceEventTiming</a></code> <var>timing entry</var>:
 
 
     <ol>
      <li data-md>
-      <p>If <var>timing entry</var> is null, return null.</p>
-     <li data-md>
       <p>Let <var>interaction id</var> be <var>timing entry</var>’s <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid①">interactionId</a></code>.</p>
      <li data-md>
-      <p>If <var>interaction id</var> is 0, return null.</p>
+      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert">Assert</a> <var>interaction id</var> is greater than 0.</p>
      <li data-md>
       <p>Let <var>event</var> be <var>timing entry</var>’s <a data-link-type="dfn" href="https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#performanceeventtiming-associated-event" id="ref-for-performanceeventtiming-associated-event">associated event</a>.</p>
      <li data-md>
@@ -1076,22 +1074,32 @@ in terms of recency and optimizing which nodes need to be tracked.</p>
       <p>Let <var>interaction context</var> be the result of <a data-link-type="dfn" href="#get-or-create-the-context-for-an-interaction" id="ref-for-get-or-create-the-context-for-an-interaction">getting or creating the context for an interaction</a> given <var>document</var> and
  <var>timing entry</var>.</p>
      <li data-md>
+      <p>Let <var>previous context</var> be the value of the internal <code class="highlight">AsyncContext<c- p>.</c->Variable</code>
+ <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code>.</p>
+     <li data-md>
       <p>Set the value of the internal <code class="highlight">AsyncContext<c- p>.</c->Variable</code> <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code> to
  <var>interaction context</var>.</p>
      <li data-md>
-      <p>Return <var>interaction context</var>.</p>
+      <p>Return <var>previous context</var>.</p>
     </ol>
    </div>
-   <div class="algorithm" data-algorithm="unset the current interaction context after event dispatch">
+   <div class="algorithm" data-algorithm="restore the current interaction context after event dispatch">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="unset-the-current-interaction-context-after-event-dispatch">unset the current interaction context after event dispatch</dfn>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="restore-the-current-interaction-context-after-event-dispatch">restore the current interaction context after event dispatch</dfn> given null or an
+  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext③">InteractionContext</a> <var>previous context</var>:
 
 
     <ol>
      <li data-md>
-      <p>Set the value of the internal <code class="highlight">AsyncContext<c- p>.</c->Variable</code> <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code> to null.</p>
+      <p>Set the value of the internal <code class="highlight">AsyncContext<c- p>.</c->Variable</code> <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code> to
+ <var>previous context</var>.</p>
     </ol>
    </div>
+   <p class="note" role="note"><span class="marker">Note:</span> Saving and restoring the previous value of <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code>—and skipping both
+steps for non-interaction events—ensures that synchronous nested event dispatches (such as
+<code class="highlight">dispatchEvent<c- p>()</c-></code>, <code class="highlight">HTMLElement<c- p>.</c->click<c- p>()</c-></code>, <code class="highlight">focus</code>, or <code class="highlight">input</code> fired from inside an event handler)
+remain transparent to <code class="highlight"><c- p>[[</c->ActiveInteractionContext<c- p>]]</c-></code> and do not clobber the enclosing interaction’s
+context, consistent with <a data-link-type="biblio" href="#biblio-async-context" title="AsyncContext">[ASYNC-CONTEXT]</a>.</p>
    <div class="algorithm" data-algorithm="update interaction contexts for an interaction">
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="update-interaction-contexts-for-an-interaction">update interaction contexts for an interaction</dfn> given a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document②">Document</a> <var>document</var> and a
@@ -1102,7 +1110,7 @@ in terms of recency and optimizing which nodes need to be tracked.</p>
      <li data-md>
       <p>Let <var>current interaction id</var> be <var>timing entry</var>’s <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid②">interactionId</a></code>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert">Assert</a> <var>current interaction id</var> is greater than 0.</p>
+      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert①">Assert</a> <var>current interaction id</var> is greater than 0.</p>
      <li data-md>
       <p>Let <var>timestamp</var> be <var>timing entry</var>’s <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-processingstart" id="ref-for-dom-performanceeventtiming-processingstart">processingStart</a></code>.</p>
      <li data-md>
@@ -1148,7 +1156,7 @@ in terms of recency and optimizing which nodes need to be tracked.</p>
       </ol>
     </ol>
    </div>
-   <p class="note" role="note"><span class="marker">Note:</span> Inputs and scrolls that occur before an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext③">InteractionContext</a> has observed its first
+   <p class="note" role="note"><span class="marker">Note:</span> Inputs and scrolls that occur before an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext④">InteractionContext</a> has observed its first
 attributed contentful paint (or subsequent events belonging to the same interaction, such as <code class="highlight">click</code>
 following <code class="highlight">pointerdown</code>) do not stop recording for that context. Once a context has painted,
 subsequent user input or scroll stops recording new <code class="idl"><a data-link-type="idl" href="#interactioncontentfulpaint" id="ref-for-interactioncontentfulpaint②">InteractionContentfulPaint</a></code> candidates for it.</p>
@@ -1162,12 +1170,12 @@ subsequent user input or scroll stops recording new <code class="idl"><a data-li
      <li data-md>
       <p>Let <var>interaction id</var> be <var>timing entry</var>’s <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid③">interactionId</a></code>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert①">Assert</a> <var>interaction id</var> is greater than 0.</p>
+      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert②">Assert</a> <var>interaction id</var> is greater than 0.</p>
      <li data-md>
       <p>If <var>document</var>’s <a data-link-type="dfn" href="#document-interaction-id-to-interaction-context" id="ref-for-document-interaction-id-to-interaction-context②">interaction id to interaction context</a>[<var>interaction id</var>] <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#map-exists" id="ref-for-map-exists">exists</a>,
  return <var>document</var>’s <a data-link-type="dfn" href="#document-interaction-id-to-interaction-context" id="ref-for-document-interaction-id-to-interaction-context③">interaction id to interaction context</a>[<var>interaction id</var>].</p>
      <li data-md>
-      <p>Let <var>interaction context</var> be a new <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext④">InteractionContext</a>.</p>
+      <p>Let <var>interaction context</var> be a new <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑤">InteractionContext</a>.</p>
      <li data-md>
       <p>Set <var>interaction context</var>’s <a data-link-type="dfn" href="#interactioncontext-id" id="ref-for-interactioncontext-id">id</a> to <var>interaction id</var>.</p>
      <li data-md>
@@ -1214,7 +1222,7 @@ subsequent user input or scroll stops recording new <code class="idl"><a data-li
     <p>Each <code class="idl"><a data-link-type="idl" href="#interactioncontentfulpaint" id="ref-for-interactioncontentfulpaint④">InteractionContentfulPaint</a></code> has:</p>
     <ul>
      <li data-md>
-      <p>An associated <dfn class="dfn-paneled" data-dfn-for="InteractionContentfulPaint" data-dfn-type="dfn" data-noexport id="interactioncontentfulpaint-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑤">InteractionContext</a>.</p>
+      <p>An associated <dfn class="dfn-paneled" data-dfn-for="InteractionContentfulPaint" data-dfn-type="dfn" data-noexport id="interactioncontentfulpaint-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑥">InteractionContext</a>.</p>
      <li data-md>
       <p>An associated <dfn class="dfn-paneled" data-dfn-for="InteractionContentfulPaint" data-dfn-type="dfn" data-noexport id="interactioncontentfulpaint-largest-contentful-paint">largest contentful paint</dfn>, a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint①">LargestContentfulPaint</a></code> entry.</p>
     </ul>
@@ -1231,7 +1239,7 @@ subsequent user input or scroll stops recording new <code class="idl"><a data-li
 <a data-link-type="dfn" href="#interactioncontentfulpaint-context" id="ref-for-interactioncontentfulpaint-context②">context</a>’s <a data-link-type="dfn" href="#interactioncontext-start-time" id="ref-for-interactioncontext-start-time②">start time</a>.</p>
     <p>When <code class="idl"><a data-link-type="idl" href="#dom-interactioncontentfulpaint-tojson" id="ref-for-dom-interactioncontentfulpaint-tojson">toJSON()</a></code> is called, run <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#default-tojson-steps" id="ref-for-default-tojson-steps">default toJSON steps</a>.</p>
     <p class="note" role="note"><span class="marker">Note:</span> While the entry dynamically queries static interaction properties (like <code class="highlight">interactionId</code> and
-<code class="highlight">startTime</code>) from its associated <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑥">InteractionContext</a>, it captures a static snapshot of the
+<code class="highlight">startTime</code>) from its associated <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑦">InteractionContext</a>, it captures a static snapshot of the
 paint’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info①">paint timing info</a> and the candidate <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint②">LargestContentfulPaint</a></code> entry at creation time to
 ensure these metrics reflect the exact state of that visual update.</p>
    </div>
@@ -1304,7 +1312,7 @@ ensure these metrics reflect the exact state of that visual update.</p>
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="process-a-new-attributed-contentful-paint-candidate">process a new attributed contentful paint candidate</dfn> given a
   <a data-link-type="dfn" href="https://w3c.github.io/largest-contentful-paint/#largest-contentful-paint-candidate" id="ref-for-largest-contentful-paint-candidate①">largest contentful paint candidate</a> <var>lcpCandidate</var>, a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document⑥">Document</a> <var>document</var>, an
-  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑦">InteractionContext</a> <var>interaction context</var>, and a <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info③">paint timing info</a> <var>paintTimingInfo</var>:
+  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑧">InteractionContext</a> <var>interaction context</var>, and a <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info③">paint timing info</a> <var>paintTimingInfo</var>:
 
 
     <ol>
@@ -1331,7 +1339,7 @@ allows developers to monitor rendering updates for all interactions.</p>
    <div class="algorithm" data-algorithm="create an interaction contentful paint entry">
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-an-interaction-contentful-paint-entry">create an interaction contentful paint entry</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window①">Window</a></code> <var>window</var>, an
-  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑧">InteractionContext</a> <var>interaction context</var>, and a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint③">LargestContentfulPaint</a></code> <var>lcpEntry</var>:
+  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑨">InteractionContext</a> <var>interaction context</var>, and a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/largest-contentful-paint/#largestcontentfulpaint" id="ref-for-largestcontentfulpaint③">LargestContentfulPaint</a></code> <var>lcpEntry</var>:
 
 
     <ol>
@@ -1354,7 +1362,7 @@ allows developers to monitor rendering updates for all interactions.</p>
 
     <ul>
      <li data-md>
-      <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext⑨">InteractionContext</a>, initially null.</p>
+      <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⓪">InteractionContext</a>, initially null.</p>
      <li data-md>
       <p><dfn class="dfn-paneled" data-dfn-for="InteractionPaintTimingNodeState" data-dfn-type="dfn" data-noexport id="interactionpainttimingnodestate-modification-id">modification id</dfn>, a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#64-bit-unsigned-integer" id="ref-for-64-bit-unsigned-integer②">64-bit unsigned integer</a>, initially 0.</p>
     </ul>
@@ -1535,7 +1543,7 @@ e.g. the aggregated total painted area of containers for each interaction.</p>
     <p>Each <code class="idl"><a data-link-type="idl" href="#performancesoftnavigation" id="ref-for-performancesoftnavigation④">PerformanceSoftNavigation</a></code> has:</p>
     <ul>
      <li data-md>
-      <p>An associated <dfn class="dfn-paneled" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="dfn" data-noexport id="performancesoftnavigation-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⓪">InteractionContext</a>.</p>
+      <p>An associated <dfn class="dfn-paneled" data-dfn-for="PerformanceSoftNavigation" data-dfn-type="dfn" data-noexport id="performancesoftnavigation-context">context</dfn>, an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①①">InteractionContext</a>.</p>
     </ul>
     <p>The <code class="idl"><a data-link-type="idl" href="#dom-performancesoftnavigation-navigationtype" id="ref-for-dom-performancesoftnavigation-navigationtype">navigationType</a></code> attribute’s getter must return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑤">this</a>’s
 <a data-link-type="dfn" href="#performancesoftnavigation-context" id="ref-for-performancesoftnavigation-context">context</a>’s <a data-link-type="dfn" href="#interactioncontext-navigation-type" id="ref-for-interactioncontext-navigation-type">navigation type</a>.</p>
@@ -1572,9 +1580,9 @@ such entries to the <em>previous</em> navigation identifier until the first pain
 conditions:</p>
    <ul>
     <li data-md>
-     <p>A same-document URL change occurs while an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①①">InteractionContext</a> is active.</p>
+     <p>A same-document URL change occurs while an <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①②">InteractionContext</a> is active.</p>
     <li data-md>
-     <p>A contentful paint occurs that is attributed to the same <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①②">InteractionContext</a>.</p>
+     <p>A contentful paint occurs that is attributed to the same <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①③">InteractionContext</a>.</p>
    </ul>
    <div class="algorithm" data-algorithm="process a same document commit">
     
@@ -1640,7 +1648,7 @@ conditions:</p>
    <div class="algorithm" data-algorithm="evaluate soft navigation emission">
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="evaluate-soft-navigation-emission">evaluate soft navigation emission</dfn> given a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document①⓪">Document</a> <var>document</var>, an
-  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①③">InteractionContext</a> <var>interaction context</var>, and null or a <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info⑤">paint timing info</a>
+  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①④">InteractionContext</a> <var>interaction context</var>, and null or a <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info⑤">paint timing info</a>
   <var>paintTimingInfo</var>:
 
 
@@ -1668,7 +1676,7 @@ conditions:</p>
       <p>If <var>paintTimingInfo</var> is not null:</p>
       <ol>
        <li data-md>
-        <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert②">Assert</a> <var>entry</var>’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#painttimingmixin-paint-timing-info" id="ref-for-painttimingmixin-paint-timing-info②">paint timing info</a> is <var>paintTimingInfo</var>.</p>
+        <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert③">Assert</a> <var>entry</var>’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#painttimingmixin-paint-timing-info" id="ref-for-painttimingmixin-paint-timing-info②">paint timing info</a> is <var>paintTimingInfo</var>.</p>
        <li data-md>
         <p><a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#queue-a-paint-timed-performanceentry" id="ref-for-queue-a-paint-timed-performanceentry①">Queue a paint-timed PerformanceEntry</a> given <var>entry</var>.</p>
       </ol>
@@ -1690,7 +1698,7 @@ conditions:</p>
    <div class="algorithm" data-algorithm="create a soft navigation entry">
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="create-a-soft-navigation-entry">create a soft navigation entry</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window②">Window</a></code> <var>window</var>, and an
-  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①④">InteractionContext</a> <var>interaction context</var>:
+  <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⑤">InteractionContext</a> <var>interaction context</var>:
 
 
     <ol>
@@ -1703,7 +1711,7 @@ conditions:</p>
       <p>Let <var>first paint timing info</var> be <var>interaction context</var>’s
  <a data-link-type="dfn" href="#interactioncontext-first-contentful-paint-timing-info" id="ref-for-interactioncontext-first-contentful-paint-timing-info④">first contentful paint timing info</a>.</p>
      <li data-md>
-      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert③">Assert</a> <var>first paint timing info</var> is not null.</p>
+      <p><a data-link-type="dfn" href="https://infra.spec.whatwg.org/#assert" id="ref-for-assert④">Assert</a> <var>first paint timing info</var> is not null.</p>
      <li data-md>
       <p>Set <var>entry</var>’s <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#painttimingmixin-paint-timing-info" id="ref-for-painttimingmixin-paint-timing-info③">paint timing info</a> to <var>first paint timing info</var>.</p>
      <li data-md>
@@ -1828,16 +1836,28 @@ to be resolved in future versions of both specifications.</p>
 
     <ol>
      <li data-md>
-      <p>Right after the step that sets <var>timingEntry</var> to the result of <a data-link-type="dfn" href="https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#initialize-and-record-event-timing-processing-start" id="ref-for-initialize-and-record-event-timing-processing-start">initialize and record event timing processing start</a>, run the following step:</p>
+      <p>Right after the step that sets <var>timingEntry</var> to the result of <a data-link-type="dfn" href="https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#initialize-and-record-event-timing-processing-start" id="ref-for-initialize-and-record-event-timing-processing-start">initialize and record event timing processing start</a>, run the following steps:</p>
       <ol>
        <li data-md>
-        <p><a data-link-type="dfn" href="#set-the-current-interaction-context-for-event-dispatch" id="ref-for-set-the-current-interaction-context-for-event-dispatch">Set the current interaction context for event dispatch</a> given <var>timingEntry</var>.</p>
+        <p>Let <var>previousContext</var> be null.</p>
+       <li data-md>
+        <p>Let <var>didSetContext</var> be false.</p>
+       <li data-md>
+        <p>If <var>timingEntry</var> is not null and <var>timingEntry</var>’s <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid" id="ref-for-dom-performanceeventtiming-interactionid⑥">interactionId</a></code> is
+ not 0:</p>
+        <ol>
+         <li data-md>
+          <p>Set <var>previousContext</var> to the result of <a data-link-type="dfn" href="#set-the-current-interaction-context-for-event-dispatch" id="ref-for-set-the-current-interaction-context-for-event-dispatch">setting the current interaction context for event dispatch</a> given <var>timingEntry</var>.</p>
+         <li data-md>
+          <p>Set <var>didSetContext</var> to true.</p>
+        </ol>
       </ol>
      <li data-md>
-      <p>Right before the step that calls <a data-link-type="dfn" href="https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#record-event-timing-processing-end" id="ref-for-record-event-timing-processing-end">record event timing processing end</a>, run the following step:</p>
+      <p>Right before the step that calls <a data-link-type="dfn" href="https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#record-event-timing-processing-end" id="ref-for-record-event-timing-processing-end">record event timing processing end</a>, run the following
+ step:</p>
       <ol>
        <li data-md>
-        <p><a data-link-type="dfn" href="#unset-the-current-interaction-context-after-event-dispatch" id="ref-for-unset-the-current-interaction-context-after-event-dispatch">Unset the current interaction context after event dispatch</a>.</p>
+        <p>If <var>didSetContext</var> is true, then <a data-link-type="dfn" href="#restore-the-current-interaction-context-after-event-dispatch" id="ref-for-restore-the-current-interaction-context-after-event-dispatch">restore the current interaction context after event dispatch</a> given <var>previousContext</var>.</p>
       </ol>
     </ol>
    </div>
@@ -1983,7 +2003,7 @@ browser’s spelling/grammar highlight rate limits.</p>
 handles such overlapping interactions through the following model:</p>
     <ul>
      <li data-md>
-      <p><strong>Context Independence</strong>: Each interaction manages its own <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⑤">InteractionContext</a> independently.
+      <p><strong>Context Independence</strong>: Each interaction manages its own <a data-link-type="dfn" href="#interactioncontext-interactioncontext" id="ref-for-interactioncontext-interactioncontext①⑥">InteractionContext</a> independently.
  Multiple contexts can be "in flight" simultaneously, each tracking its own URL modifications and
  contentful paints.</p>
      <li data-md>
@@ -2073,6 +2093,7 @@ handles such overlapping interactions through the following model:</p>
    <li><a href="#record-a-node-as-modified-for-interaction-paint-timing">record a node as modified for interaction paint timing</a><span>, in § 4.3</span>
    <li><a href="#report-interaction-contentful-paints-and-soft-navigations">report interaction contentful paints and soft navigations</a><span>, in § 6.4.2</span>
    <li><a href="#reset-paint-tracking">reset paint tracking</a><span>, in § 6.4.4</span>
+   <li><a href="#restore-the-current-interaction-context-after-event-dispatch">restore the current interaction context after event dispatch</a><span>, in § 3.4</span>
    <li><a href="#set-the-current-interaction-context-for-event-dispatch">set the current interaction context for event dispatch</a><span>, in § 3.4</span>
    <li><a href="#soft-navigation">soft navigation</a><span>, in § 5.2</span>
    <li><a href="#interactioncontext-start-time">start time</a><span>, in § 3.2</span>
@@ -2082,7 +2103,6 @@ handles such overlapping interactions through the following model:</p>
      <li><a href="#dom-interactioncontentfulpaint-tojson">method for InteractionContentfulPaint</a><span>, in § 4.1</span>
      <li><a href="#dom-performancesoftnavigation-tojson">method for PerformanceSoftNavigation</a><span>, in § 5.1</span>
     </ul>
-   <li><a href="#unset-the-current-interaction-context-after-event-dispatch">unset the current interaction context after event dispatch</a><span>, in § 3.4</span>
    <li><a href="#update-interaction-contexts-for-an-interaction">update interaction contexts for an interaction</a><span>, in § 3.4</span>
    <li><a href="#update-interaction-contexts-for-scroll">update interaction contexts for scroll</a><span>, in § 3.4</span>
    <li><a href="#update-the-interaction-context-for-a-document-and-its-descendants">update the interaction context for a document and its descendants</a><span>, in § 4.3</span>
@@ -2503,7 +2523,7 @@ let dfnPanelData = {
 "3349d69f": {"dfnID":"3349d69f","dfnText":"associated Document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-window"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-concept-document-window\u2460"}],"title":"6.1.2. Event dispatch"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
 "347e8fe9": {"dfnID":"347e8fe9","dfnText":"URL","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-url"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-document-url"},
 "352e4f4f": {"dfnID":"352e4f4f","dfnText":"node","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node"},{"id":"ref-for-concept-node\u2460"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-concept-node\u2461"},{"id":"ref-for-concept-node\u2462"},{"id":"ref-for-concept-node\u2463"},{"id":"ref-for-concept-node\u2464"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-node\u2465"}],"title":"6.1.1. Node"},{"refs":[{"id":"ref-for-concept-node\u2466"},{"id":"ref-for-concept-node\u2467"},{"id":"ref-for-concept-node\u2468"},{"id":"ref-for-concept-node\u2460\u24ea"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-node"},
-"35922c9d": {"dfnID":"35922c9d","dfnText":"interactionId","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid\u2460"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2461"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2462"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid\u2463"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2464"}],"title":"6.3. Event Timing integration"}],"url":"https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid"},
+"35922c9d": {"dfnID":"35922c9d","dfnText":"interactionId","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid\u2460"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2461"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2462"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid\u2463"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2464"},{"id":"ref-for-dom-performanceeventtiming-interactionid\u2465"}],"title":"6.3. Event Timing integration"}],"url":"https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid"},
 "3b786c72": {"dfnID":"3b786c72","dfnText":"exposed for paint timing","external":true,"refSections":[{"refs":[{"id":"ref-for-exposed-for-paint-timing"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://w3c.github.io/paint-timing/#exposed-for-paint-timing"},
 "3f4dd0c8": {"dfnID":"3f4dd0c8","dfnText":"create a LargestContentfulPaint entry","external":true,"refSections":[{"refs":[{"id":"ref-for-create-a-largestcontentfulpaint-entry"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#create-a-largestcontentfulpaint-entry"},
 "3fca5a9e": {"dfnID":"3fca5a9e","dfnText":"map","external":true,"refSections":[{"refs":[{"id":"ref-for-ordered-map"},{"id":"ref-for-ordered-map\u2460"},{"id":"ref-for-ordered-map\u2461"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-ordered-map\u2462"},{"id":"ref-for-ordered-map\u2463"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://infra.spec.whatwg.org/#ordered-map"},
@@ -2526,7 +2546,7 @@ let dfnPanelData = {
 "6d7bbcbe": {"dfnID":"6d7bbcbe","dfnText":"increment the current navigation id","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2460"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id\u2461"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2462"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id"},
 "6d8bccc7": {"dfnID":"6d8bccc7","dfnText":"PerformanceEventTiming","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceeventtiming"},{"id":"ref-for-performanceeventtiming\u2460"},{"id":"ref-for-performanceeventtiming\u2461"}],"title":"3.4. Infrastructure Algorithms"}],"url":"https://w3c.github.io/event-timing/#performanceeventtiming"},
 "77a05ba3": {"dfnID":"77a05ba3","dfnText":"mark paint timing","external":true,"refSections":[{"refs":[{"id":"ref-for-mark-paint-timing"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-mark-paint-timing\u2460"},{"id":"ref-for-mark-paint-timing\u2461"}],"title":"6.4.1. Pre-paint"},{"refs":[{"id":"ref-for-mark-paint-timing\u2462"}],"title":"6.4.2. Post-paint"},{"refs":[{"id":"ref-for-mark-paint-timing\u2463"},{"id":"ref-for-mark-paint-timing\u2464"}],"title":"6.4.3. Timing flush"}],"url":"https://w3c.github.io/paint-timing/#mark-paint-timing"},
-"77b4c09a": {"dfnID":"77b4c09a","dfnText":"assert","external":true,"refSections":[{"refs":[{"id":"ref-for-assert"},{"id":"ref-for-assert\u2460"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-assert\u2461"},{"id":"ref-for-assert\u2462"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://infra.spec.whatwg.org/#assert"},
+"77b4c09a": {"dfnID":"77b4c09a","dfnText":"assert","external":true,"refSections":[{"refs":[{"id":"ref-for-assert"},{"id":"ref-for-assert\u2460"},{"id":"ref-for-assert\u2461"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-assert\u2462"},{"id":"ref-for-assert\u2463"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://infra.spec.whatwg.org/#assert"},
 "7d4424b2": {"dfnID":"7d4424b2","dfnText":"remove","external":true,"refSections":[{"refs":[{"id":"ref-for-map-remove"},{"id":"ref-for-map-remove\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#map-remove"},
 "7e7cc1d8": {"dfnID":"7e7cc1d8","dfnText":"current high resolution time","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-current-high-resolution-time"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-dfn-current-high-resolution-time\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/hr-time/#dfn-current-high-resolution-time"},
 "838900a7": {"dfnID":"838900a7","dfnText":"isTrusted","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-event-istrusted"}],"title":"6.1.2. Event dispatch"}],"url":"https://dom.spec.whatwg.org/#dom-event-istrusted"},
@@ -2605,7 +2625,7 @@ let dfnPanelData = {
 "interactioncontext-first-url-update-timestamp": {"dfnID":"interactioncontext-first-url-update-timestamp","dfnText":"first URL update timestamp","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-first-url-update-timestamp"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#interactioncontext-first-url-update-timestamp"},
 "interactioncontext-first-url-value": {"dfnID":"interactioncontext-first-url-value","dfnText":"first URL value","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-first-url-value"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-interactioncontext-first-url-value\u2460"},{"id":"ref-for-interactioncontext-first-url-value\u2461"},{"id":"ref-for-interactioncontext-first-url-value\u2462"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#interactioncontext-first-url-value"},
 "interactioncontext-id": {"dfnID":"interactioncontext-id","dfnText":"id","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-id"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-id\u2460"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontext-id\u2461"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"#interactioncontext-id"},
-"interactioncontext-interactioncontext": {"dfnID":"interactioncontext-interactioncontext","dfnText":"InteractionContext","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-interactioncontext"},{"id":"ref-for-interactioncontext-interactioncontext\u2460"},{"id":"ref-for-interactioncontext-interactioncontext\u2461"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2462"},{"id":"ref-for-interactioncontext-interactioncontext\u2463"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2464"},{"id":"ref-for-interactioncontext-interactioncontext\u2465"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2466"},{"id":"ref-for-interactioncontext-interactioncontext\u2467"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2468"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u24ea"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2460"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2461"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2462"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2463"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2464"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"#interactioncontext-interactioncontext"},
+"interactioncontext-interactioncontext": {"dfnID":"interactioncontext-interactioncontext","dfnText":"InteractionContext","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-interactioncontext"},{"id":"ref-for-interactioncontext-interactioncontext\u2460"},{"id":"ref-for-interactioncontext-interactioncontext\u2461"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2462"},{"id":"ref-for-interactioncontext-interactioncontext\u2463"},{"id":"ref-for-interactioncontext-interactioncontext\u2464"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2465"},{"id":"ref-for-interactioncontext-interactioncontext\u2466"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2467"},{"id":"ref-for-interactioncontext-interactioncontext\u2468"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u24ea"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2461"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2462"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2463"},{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2464"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-interactioncontext\u2460\u2465"}],"title":"8. Appendix: Overlapping Interactions and Race Conditions"}],"url":"#interactioncontext-interactioncontext"},
 "interactioncontext-largest-contentful-paint": {"dfnID":"interactioncontext-largest-contentful-paint","dfnText":"largest contentful paint","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-largest-contentful-paint"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-interactioncontext-largest-contentful-paint\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"#interactioncontext-largest-contentful-paint"},
 "interactioncontext-last-url-value": {"dfnID":"interactioncontext-last-url-value","dfnText":"last URL value","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-last-url-value"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#interactioncontext-last-url-value"},
 "interactioncontext-navigation-type": {"dfnID":"interactioncontext-navigation-type","dfnText":"navigation type","external":false,"refSections":[{"refs":[{"id":"ref-for-interactioncontext-navigation-type"}],"title":"5.1. The PerformanceSoftNavigation interface"},{"refs":[{"id":"ref-for-interactioncontext-navigation-type\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"#interactioncontext-navigation-type"},
@@ -2622,9 +2642,9 @@ let dfnPanelData = {
 "record-a-node-as-modified-for-interaction-paint-timing": {"dfnID":"record-a-node-as-modified-for-interaction-paint-timing","dfnText":"record a node as modified for interaction paint timing","external":false,"refSections":[{"refs":[{"id":"ref-for-record-a-node-as-modified-for-interaction-paint-timing"}],"title":"3.1. Interaction Context Intro"},{"refs":[{"id":"ref-for-record-a-node-as-modified-for-interaction-paint-timing\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-record-a-node-as-modified-for-interaction-paint-timing\u2461"}],"title":"6.1.1. Node"}],"url":"#record-a-node-as-modified-for-interaction-paint-timing"},
 "report-interaction-contentful-paints-and-soft-navigations": {"dfnID":"report-interaction-contentful-paints-and-soft-navigations","dfnText":"report interaction contentful paints and soft navigations","external":false,"refSections":[{"refs":[{"id":"ref-for-report-interaction-contentful-paints-and-soft-navigations"}],"title":"6.4.2. Post-paint"}],"url":"#report-interaction-contentful-paints-and-soft-navigations"},
 "reset-paint-tracking": {"dfnID":"reset-paint-tracking","dfnText":"reset paint tracking","external":false,"refSections":[{"refs":[{"id":"ref-for-reset-paint-tracking"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"#reset-paint-tracking"},
+"restore-the-current-interaction-context-after-event-dispatch": {"dfnID":"restore-the-current-interaction-context-after-event-dispatch","dfnText":"restore the current interaction context after event dispatch","external":false,"refSections":[{"refs":[{"id":"ref-for-restore-the-current-interaction-context-after-event-dispatch"}],"title":"6.3. Event Timing integration"}],"url":"#restore-the-current-interaction-context-after-event-dispatch"},
 "set-the-current-interaction-context-for-event-dispatch": {"dfnID":"set-the-current-interaction-context-for-event-dispatch","dfnText":"set the current interaction context for event dispatch","external":false,"refSections":[{"refs":[{"id":"ref-for-set-the-current-interaction-context-for-event-dispatch"}],"title":"6.3. Event Timing integration"}],"url":"#set-the-current-interaction-context-for-event-dispatch"},
 "soft-navigation": {"dfnID":"soft-navigation","dfnText":"soft navigation","external":false,"refSections":[{"refs":[{"id":"ref-for-soft-navigation"}],"title":"2. Performance Timeline Slicing"}],"url":"#soft-navigation"},
-"unset-the-current-interaction-context-after-event-dispatch": {"dfnID":"unset-the-current-interaction-context-after-event-dispatch","dfnText":"unset the current interaction context after event dispatch","external":false,"refSections":[{"refs":[{"id":"ref-for-unset-the-current-interaction-context-after-event-dispatch"}],"title":"6.3. Event Timing integration"}],"url":"#unset-the-current-interaction-context-after-event-dispatch"},
 "update-interaction-contexts-for-an-interaction": {"dfnID":"update-interaction-contexts-for-an-interaction","dfnText":"update interaction contexts for an interaction","external":false,"refSections":[{"refs":[{"id":"ref-for-update-interaction-contexts-for-an-interaction"}],"title":"3.4. Infrastructure Algorithms"}],"url":"#update-interaction-contexts-for-an-interaction"},
 "update-interaction-contexts-for-scroll": {"dfnID":"update-interaction-contexts-for-scroll","dfnText":"update interaction contexts for scroll","external":false,"refSections":[{"refs":[{"id":"ref-for-update-interaction-contexts-for-scroll"}],"title":"6.1.2. Event dispatch"}],"url":"#update-interaction-contexts-for-scroll"},
 "update-the-interaction-context-for-a-document-and-its-descendants": {"dfnID":"update-the-interaction-context-for-a-document-and-its-descendants","dfnText":"update the interaction context for a document and its descendants","external":false,"refSections":[{"refs":[{"id":"ref-for-update-the-interaction-context-for-a-document-and-its-descendants"}],"title":"6.4.1. Pre-paint"}],"url":"#update-the-interaction-context-for-a-document-and-its-descendants"},
@@ -2975,9 +2995,9 @@ let refsData = {
 "#record-a-node-as-modified-for-interaction-paint-timing": {"displayText":"record a node as modified for interaction paint timing","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"record a node as modified for interaction paint timing","type":"dfn","url":"#record-a-node-as-modified-for-interaction-paint-timing"},
 "#report-interaction-contentful-paints-and-soft-navigations": {"displayText":"report interaction contentful paints and soft navigations","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"report interaction contentful paints and soft navigations","type":"dfn","url":"#report-interaction-contentful-paints-and-soft-navigations"},
 "#reset-paint-tracking": {"displayText":"reset paint tracking","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"reset paint tracking","type":"dfn","url":"#reset-paint-tracking"},
+"#restore-the-current-interaction-context-after-event-dispatch": {"displayText":"restore the current interaction context after event dispatch","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"restore the current interaction context after event dispatch","type":"dfn","url":"#restore-the-current-interaction-context-after-event-dispatch"},
 "#set-the-current-interaction-context-for-event-dispatch": {"displayText":"set the current interaction context for event dispatch","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"set the current interaction context for event dispatch","type":"dfn","url":"#set-the-current-interaction-context-for-event-dispatch"},
 "#soft-navigation": {"displayText":"soft navigation","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"soft navigation","type":"dfn","url":"#soft-navigation"},
-"#unset-the-current-interaction-context-after-event-dispatch": {"displayText":"unset the current interaction context after event dispatch","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"unset the current interaction context after event dispatch","type":"dfn","url":"#unset-the-current-interaction-context-after-event-dispatch"},
 "#update-interaction-contexts-for-an-interaction": {"displayText":"update interaction contexts for an interaction","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update interaction contexts for an interaction","type":"dfn","url":"#update-interaction-contexts-for-an-interaction"},
 "#update-interaction-contexts-for-scroll": {"displayText":"update interaction contexts for scroll","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update interaction contexts for scroll","type":"dfn","url":"#update-interaction-contexts-for-scroll"},
 "#update-the-interaction-context-for-a-document-and-its-descendants": {"displayText":"update the interaction context for a document and its descendants","export":true,"for_":[],"level":"","normative":true,"shortname":"soft-navigations","spec":"soft-navigations","status":"local","text":"update the interaction context for a document and its descendants","type":"dfn","url":"#update-the-interaction-context-for-a-document-and-its-descendants"},
