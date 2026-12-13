@@ -20,26 +20,11 @@ Indent: 2
 </pre>
 
 <pre class=anchors>
-urlPrefix: https://html.spec.whatwg.org/multipage/webappapis.html; spec: HTML;
-  type: dfn;
-    text: execute the script element; url: #execute-the-script-element;
-    text: timer initialisation steps; url: #timer-initialisation-steps;
-    text: HostMakeJobCallback; url: #hostmakejobcallback;
-    text: hostcalljobcallback; url: #hostcalljobcallback;
 urlPrefix: https://html.spec.whatwg.org/multipage/browsing-the-web.html; spec: HTML;
   type: dfn;
     text: update document for history step application; url: #update-document-for-history-step-application;
-    text: top-level traversable; url: #top-level-traversable;
-    text: apply the history step; url: #apply-the-history-step;
-    text: append session history traversal steps; url: #tn-append-session-history-traversal-steps;
-    text: append session history synchronous navigation steps; url: #tn-append-session-history-sync-nav-steps;
-    text: navigate to a fragment; url: #navigate-fragid;
     text: session history entry url; url: #she-url;
     text: URL and history update steps; url: #url-and-history-update-steps;
-urlPrefix: https://html.spec.whatwg.org/multipage/scripting.html; spec: HTML;
-  type: dfn; text: prepare the script element; url: #prepare-the-script-element;
-urlPrefix: https://html.spec.whatwg.org/multipage/web-messaging.html; spec: HTML;
-  type: dfn; text: message port post message steps; url: #message-port-post-message-steps;
 urlPrefix: https://html.spec.whatwg.org/multipage/nav-history-apis.html; spec: HTML;
   type: dfn;
     text: shared history push/replace state steps; url: #shared-history-push/replace-state-steps;
@@ -47,42 +32,20 @@ urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
   type: dfn;
     text: event dispatch; url: #concept-event-dispatch;
     text: node insert; url: #concept-node-insert;
-    text: isTrusted; url: #dom-event-istrusted;
-    text: event; url: #concept-event;
-    text: node; url: #concept-node;
-    text: descendent; url: #concept-tree-descendant
-urlPrefix: https://www.w3.org/TR/css-view-transitions-1/
-  type: dfn; text: startViewTransition(); url: #dom-document-startviewtransition;
-urlPrefix: https://w3c.github.io/performance-timeline/; spec: PERFORMANCE-TIMELINE
-  type: dfn;
-    text: queue a PerformanceEntry; url: #dfn-queue-a-performanceentry;
-    text: increment the current navigation id; url: #dfn-increment-the-current-navigation-id;
-  type: dfn; for: Window;
-    text: current navigation id; url: #dfn-current-navigation-id;
 urlPrefix: https://w3c.github.io/largest-contentful-paint/; spec: LARGEST-CONTENTFUL-PAINT
   type: dfn;
     text: has dispatched scroll event; url: #has-dispatched-scroll-event;
-    text: report largest contentful paint; url: #report-largest-contentful-paint;
-    text: largest contentful paint candidate; url: #largest-contentful-paint-candidate;
-    text: compute a new largest contentful paint candidate; url: #compute-a-new-largest-contentful-paint-candidate;
-    text: create a LargestContentfulPaint entry; url: #create-a-largestcontentfulpaint-entry;
-urlPrefix: https://w3c.github.io/long-animation-frames/; spec: LONG-ANIMATION-FRAMES;
-  type: interface; text: PerformanceLongAnimationFrameTiming; url: #sec-PerformanceLongAnimationFrameTiming;
-  type: dfn; text: long animation frame; url: #dfn-long-animation-frame;
-  type: dfn; text: report long animation frames; url: #dfn-report-long-animation-frames;
 urlPrefix: https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html; spec: EVENT-TIMING;
   type: dfn;
     text: interaction count; url: #window-interaction-count;
     text: initial interactionId value; url: #window-initial-interactionid-value;
     text: interactionId increment; url: #window-interactionid-increment;
-    text: get the next interactionId; url: #get-the-next-interactionid;
     text: initialize and record event timing processing start; url: #initialize-and-record-event-timing-processing-start;
     text: record event timing processing end; url: #record-event-timing-processing-end;
     text: associated event; url: #performanceeventtiming-associated-event;
-    text: interaction; url: #dfn-interaction;
+    text: interaction; url: #interaction;
 urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
   type: dfn;
-    text: previously reported paints; url: #previously-reported-paints;
     text: pending image record; url: #pending-image-record;
     text: pending image record element; url: #pending-image-record-element;
     text: pending paint-timed entries; url: #pending-paint-timed-entries;
@@ -90,6 +53,7 @@ urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
 <pre class=link-defaults>
 spec:dom; type:dfn; text:element;
 spec:dom; type:dfn; for:/; text:document;
+spec:dom; type:dfn; for:/; text:node;
 spec:html; type:dfn; for:/; text:global object;
 spec:dom; type:dfn; text:event;
 spec:dom; type:dfn; for:event; text:type;
@@ -103,11 +67,11 @@ spec:paint-timing; type:dfn; for:/; text:paint timing info
 {
   "ASYNC-CONTEXT": {
     "title": "AsyncContext",
-    "href": "https://github.com/tc39/proposal-async-context"
+    "href": "https://tc39.es/proposal-async-context/"
   },
   "CONTAINER-TIMING": {
     "title": "Container Timing API",
-    "href": "https://github.com/WICG/container-timing"
+    "href": "https://w3c.github.io/container-timing/"
   }
 }
 </pre>
@@ -970,7 +934,7 @@ Add the following algorithm:
 
   1. If |node| is a {{Text}} [=node=], then return the {{Element}} that determines the
      [=containing block=] of |node|.
-  1. Otherwise, return [=node=].
+  1. Otherwise, return |node|.
 </div>
 
 Security & privacy considerations {#priv-sec}
