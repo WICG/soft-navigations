@@ -79,7 +79,6 @@ urlPrefix: https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html
     text: initialize and record event timing processing start; url: #initialize-and-record-event-timing-processing-start;
     text: record event timing processing end; url: #record-event-timing-processing-end;
     text: associated event; url: #performanceeventtiming-associated-event;
-    text: has dispatched input event; url: #has-dispatched-input-event;
     text: interaction; url: #dfn-interaction;
 urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
   type: dfn;
@@ -285,7 +284,7 @@ Infrastructure Algorithms {#sec-infra-algos}
   1. If |interaction id| is 0, return null.
   1. Let |event| be |timing entry|'s [=associated event=].
   1. Let |document| be |event|'s [=relevant global object=]'s [=associated Document=].
-  1. [=Update the interaction contexts for an event=] given |document| and |event|.
+  1. [=Update interaction contexts for an interaction=] given |document| and |timing entry|.
   1. Let |interaction context| be the result of [=get or create the context for an
      interaction|getting or creating the context for an interaction=] given |document| and
      |timing entry|.
@@ -301,24 +300,38 @@ Infrastructure Algorithms {#sec-infra-algos}
 </div>
 
 <div algorithm>
-  To <dfn>update the interaction contexts for an event</dfn> given a [=Document=] |document| and an
-  [=Event=] |event|:
+  To <dfn>update interaction contexts for an interaction</dfn> given a [=Document=] |document| and a
+  {{PerformanceEventTiming}} |timing entry|:
+
+  1. Let |current interaction id| be |timing entry|'s {{PerformanceEventTiming/interactionId}}.
+  1. [=Assert=] |current interaction id| is greater than 0.
+  1. Let |timestamp| be |timing entry|'s {{PerformanceEventTiming/processingStart}}.
+  1. [=map/For each=] |interaction id| → |interaction context| in |document|'s
+     [=document/interaction id to interaction context=]:
+    1. If |interaction id| is equal to |current interaction id|, continue.
+    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
+       continue.
+    1. If |interaction context|'s [=InteractionContext/first input timestamp=] is 0:
+      1. Set |interaction context|'s [=InteractionContext/first input timestamp=] to |timestamp|.
+</div>
+
+<div algorithm>
+  To <dfn>update interaction contexts for scroll</dfn> given a [=Document=] |document|:
 
   1. Let |timestamp| be the [=current high resolution time=] given |document|'s
      [=relevant global object=].
-  1. Let |is scroll| be true if |event|'s type is "scroll", and false otherwise.
-  1. Let |is input| be true if |event|'s type is an event type that would trigger
-     [=has dispatched input event=] (as defined in [[EVENT-TIMING]]), and false otherwise.
-  1. If |is scroll| is false and |is input| is false, return.
-  1. For each |interaction context| of |document|'s [=interaction id to interaction context=]'s
-     values:
-    1. If |is scroll| is true and |interaction context|'s
-       [=InteractionContext/first scroll timestamp=] is 0:
+  1. [=map/For each=] <var ignore>interaction id</var> → |interaction context| in |document|'s
+     [=document/interaction id to interaction context=]:
+    1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
+       continue.
+    1. If |interaction context|'s [=InteractionContext/first scroll timestamp=] is 0:
       1. Set |interaction context|'s [=InteractionContext/first scroll timestamp=] to |timestamp|.
-    1. If |is input| is true and |interaction context|'s
-       [=InteractionContext/first input timestamp=] is 0:
-      1. Set |interaction context|'s [=InteractionContext/first input timestamp=] to |timestamp|.
 </div>
+
+Note: Inputs and scrolls that occur before an [=InteractionContext=] has observed its first
+attributed contentful paint (or subsequent events belonging to the same interaction, such as `click`
+following `pointerdown`) do not stop recording for that context. Once a context has painted,
+subsequent user input or scroll stops recording new {{InteractionContentfulPaint}} candidates for it.
 
 <div algorithm>
   To <dfn>get or create the context for an interaction</dfn> given a [=Document=] |document| and a
@@ -758,6 +771,23 @@ DOM integration {#sec-dom-integration}
 
   1. [=Record a node as modified for interaction paint timing=] given |node|.
 </div>
+
+### Event dispatch ### {#sec-dom-event-dispatch}
+
+<div algorithm="additions to DOM event dispatch for scroll">
+  In the DOM specification's [=event dispatch=] algorithm, given |event| and |target|, right after
+  step 1:
+
+  1. If |target|'s [=relevant global object=] is a {{Window}} object, |event|'s {{Event/isTrusted}}
+     is true, and |event| would trigger [=has dispatched scroll event=] (as defined in
+     [[LARGEST-CONTENTFUL-PAINT]]), then [=update interaction contexts for scroll=] given |target|'s
+     [=relevant global object=]'s [=associated Document=].
+</div>
+
+Issue(w3c/largest-contentful-paint#105): Like [[LARGEST-CONTENTFUL-PAINT]], only user-initiated
+scrolls (not programmatic scrolls such as `scrollTo()` or `scrollLeft`) should stop recording. This
+hook delegates to [=has dispatched scroll event=] so it stays aligned once DOM / CSSOM View provides
+a concept for user-initiated scrolls.
 
 
 HTML integration {#sec-html}
