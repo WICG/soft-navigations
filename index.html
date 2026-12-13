@@ -6,7 +6,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://wicg.github.io/soft-navigations/" rel="canonical">
-  <meta content="af49eb669a6ce9b38d84f14e70102e8507f68236" name="revision">
+  <meta content="12bed24aea3f4b6bbd866a2b83bf2b6dfbd4feb8" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -775,7 +775,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
   <div class="head">
    <h1 class="no-ref p-name" id="title">Soft Navigations and Interaction Contentful Paint</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#CG-DRAFT">Draft Community Group Report</a>,
-    <time class="dt-updated" datetime="2026-12-12">12 December 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-13">13 December 2026</time></p>
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
@@ -1732,11 +1732,10 @@ initially false.</p>
    
 <br>
 
-   <div class="algorithm" data-algorithm="additions to shared history push/replace steps">
-  In the <a href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-steps">shared history push/replace steps</a>
-  (as defined in <a data-link-type="biblio" href="#biblio-html" title="HTML Standard">[HTML]</a>), after the URL is updated, <a data-link-type="dfn" href="#process-a-same-document-commit" id="ref-for-process-a-same-document-commit①">process a same document commit</a> given the
-  <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document①⑦">Document</a>, the new URL, and the operation type (either "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push" id="ref-for-dom-navigationtype-push">push</a></code>" or
-  "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace" id="ref-for-dom-navigationtype-replace">replace</a></code>").
+   <div class="algorithm" data-algorithm="additions to shared history push/replace state steps">
+  In <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-state-steps" id="ref-for-shared-history-push/replace-state-steps">shared history push/replace state steps</a> (as defined in <a data-link-type="biblio" href="#biblio-html" title="HTML Standard">[HTML]</a>), after the <code class="highlight">navigate</code>
+  event check succeeds and immediately before running <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps" id="ref-for-url-and-history-update-steps">URL and history update steps</a>, <a data-link-type="dfn" href="#process-a-same-document-commit" id="ref-for-process-a-same-document-commit①">process a same document commit</a> given the <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-document" id="ref-for-concept-document①⑦">Document</a>, the new URL, and the operation type (either
+  "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push" id="ref-for-dom-navigationtype-push">push</a></code>" or "<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace" id="ref-for-dom-navigationtype-replace">replace</a></code>").
 </div>
    <h3 class="heading settled" data-level="6.3" id="sec-event-timing-integration"><span class="secno">6.3. </span><span class="content">Event Timing integration</span><a class="self-link" href="#sec-event-timing-integration"></a></h3>
    <p>This specification extends the <a data-link-type="biblio" href="#biblio-event-timing" title="Event Timing API">[EVENT-TIMING]</a> definition of interactions to include additional
@@ -2074,8 +2073,10 @@ handles such overlapping interactions through the following model:</p>
      <li><span class="dfn-paneled" id="e99bd18e">relevant global object</span>
      <li><span class="dfn-paneled" id="6d273060">replace</span>
      <li><span class="dfn-paneled" id="f710aefb">session history entry url</span>
+     <li><span class="dfn-paneled" id="bda66ea0">shared history push/replace state steps</span>
      <li><span class="dfn-paneled" id="fa3348cc">traverse</span>
      <li><span class="dfn-paneled" id="5c1d019b">update document for history step application</span>
+     <li><span class="dfn-paneled" id="220e841a">URL and history update steps</span>
     </ul>
    <li>
     <a data-link-type="biblio">[INFRA]</a> defines the following terms:
@@ -2420,6 +2421,7 @@ let dfnPanelData = {
 "0f3bdec9": {"dfnID":"0f3bdec9","dfnText":"PaintTimingMixin","external":true,"refSections":[{"refs":[{"id":"ref-for-painttimingmixin"}],"title":"4.1. The InteractionContentfulPaint interface"},{"refs":[{"id":"ref-for-painttimingmixin\u2460"}],"title":"5.1. The PerformanceSoftNavigation interface"}],"url":"https://w3c.github.io/paint-timing/#painttimingmixin"},
 "1243a891": {"dfnID":"1243a891","dfnText":"exist","external":true,"refSections":[{"refs":[{"id":"ref-for-map-exists"}],"title":"3.3. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-map-exists\u2460"},{"id":"ref-for-map-exists\u2461"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://infra.spec.whatwg.org/#map-exists"},
 "16d07e10": {"dfnID":"16d07e10","dfnText":"for each (for list)","external":true,"refSections":[{"refs":[{"id":"ref-for-list-iterate"},{"id":"ref-for-list-iterate\u2460"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-list-iterate\u2461"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#list-iterate"},
+"220e841a": {"dfnID":"220e841a","dfnText":"URL and history update steps","external":true,"refSections":[{"refs":[{"id":"ref-for-url-and-history-update-steps"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps"},
 "2454a76f": {"dfnID":"2454a76f","dfnText":"report largest contentful paint","external":true,"refSections":[{"refs":[{"id":"ref-for-report-largest-contentful-paint"}],"title":"6.4.2. Post-paint"}],"url":"https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint"},
 "24f32f51": {"dfnID":"24f32f51","dfnText":"pending image record element","external":true,"refSections":[{"refs":[{"id":"ref-for-pending-image-record-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
 "26b82890": {"dfnID":"26b82890","dfnText":"event","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-event"}],"title":"3.3. Infrastructure Algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-event"},
@@ -2470,6 +2472,7 @@ let dfnPanelData = {
 "b4652206": {"dfnID":"b4652206","dfnText":"compute a new largest contentful paint candidate","external":true,"refSections":[{"refs":[{"id":"ref-for-compute-a-new-largest-contentful-paint-candidate"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/largest-contentful-paint/#compute-a-new-largest-contentful-paint-candidate"},
 "b75a7d23": {"dfnID":"b75a7d23","dfnText":"realm","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-global-object-realm"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-global-object-realm\u2460"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm"},
 "ba6dc3e0": {"dfnID":"ba6dc3e0","dfnText":"interactionId increment","external":true,"refSections":[{"refs":[{"id":"ref-for-window-interactionid-increment"}],"title":"6.3. Event Timing integration"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#window-interactionid-increment"},
+"bda66ea0": {"dfnID":"bda66ea0","dfnText":"shared history push/replace state steps","external":true,"refSections":[{"refs":[{"id":"ref-for-shared-history-push/replace-state-steps"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-state-steps"},
 "c5343d08": {"dfnID":"c5343d08","dfnText":"Queue a paint-timed PerformanceEntry","external":true,"refSections":[{"refs":[{"id":"ref-for-queue-a-paint-timed-performanceentry"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-queue-a-paint-timed-performanceentry\u2460"},{"id":"ref-for-queue-a-paint-timed-performanceentry\u2461"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/paint-timing/#queue-a-paint-timed-performanceentry"},
 "c88f3887": {"dfnID":"c88f3887","dfnText":"item","external":true,"refSections":[{"refs":[{"id":"ref-for-struct-item"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-struct-item\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#struct-item"},
 "c9ff317b": {"dfnID":"c9ff317b","dfnText":"push","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-navigationtype-push"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push"},
@@ -2916,11 +2919,13 @@ let refsData = {
 "https://drafts.csswg.org/css-display-4/#containing-block": {"displayText":"containing block","export":true,"for_":[],"level":"4","normative":true,"shortname":"css-display","spec":"css-display-4","status":"current","text":"containing block","type":"dfn","url":"https://drafts.csswg.org/css-display-4/#containing-block"},
 "https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-url": {"displayText":"session history entry url","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"session history entry url","type":"dfn","url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-url"},
 "https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application": {"displayText":"update document for history step application","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"update document for history step application","type":"dfn","url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application"},
+"https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps": {"displayText":"URL and history update steps","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"url and history update steps","type":"dfn","url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window": {"displayText":"associated Document","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"associated document","type":"dfn","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push": {"displayText":"push","export":true,"for_":["NavigationType"],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"push","type":"enum-value","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-push"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace": {"displayText":"replace","export":true,"for_":["NavigationType"],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"replace","type":"enum-value","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-traverse": {"displayText":"traverse","export":true,"for_":["NavigationType"],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"traverse","type":"enum-value","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-traverse"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype": {"displayText":"NavigationType","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"NavigationType","type":"enum","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#navigationtype"},
+"https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-state-steps": {"displayText":"shared history push/replace state steps","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"shared history push/replace state steps","type":"dfn","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#shared-history-push/replace-state-steps"},
 "https://html.spec.whatwg.org/multipage/nav-history-apis.html#window": {"displayText":"Window","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"Window","type":"interface","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm": {"displayText":"realm","export":true,"for_":["global object"],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"realm","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-global-object-realm"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global": {"displayText":"relevant global object","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"relevant global object","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
