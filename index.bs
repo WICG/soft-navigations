@@ -968,21 +968,31 @@ Web applications often process multiple user interactions in rapid succession. T
 handles such overlapping interactions through the following model:
 
  - **Context Independence**: Each interaction manages its own [=InteractionContext=] independently.
-   Multiple contexts can be "in flight" simultaneously, each tracking its own URL modifications and
-   contentful paints.
+   Multiple contexts can be "in flight" simultaneously, each tracking its own URL modifications,
+   cutoff timestamps, and contentful paints.
  - **Active Candidate Singleton**: While many interactions can be active, the [=Document=]
    recognizes only one [=document/active soft navigation candidate=] at any given time.
  - **Preemption**: An interaction context becomes the [=document/active soft navigation candidate=]
-   the moment it triggers its first same-document URL modification. If a subsequent interaction
-   modification occurs, it preempts the previous one and becomes the new candidate.
- - **Emission Validation**: A {{PerformanceSoftNavigation}} is only emitted for the interaction
-   context that is the [=document/active soft navigation candidate=] at the moment the emission
-   criteria (URL change + contentful paint) are met. This ensures that soft navigation reporting
-   remains consistent with the document's current visual and navigation state.
- - **Persistent Attribution**: Even if an interaction is preempted as a soft navigation candidate,
-   it continues to attribute and report its own {{InteractionContentfulPaint}} entries as long as it
-   remains active. This allows for accurate measurement of concurrent rendering updates that are not
-   themselves considered "navigations."
+   whenever it triggers a same-document URL commit (not only on its first URL modification). If
+   another interaction subsequently commits a different URL, it preempts the previous candidate and
+   becomes the new [=document/active soft navigation candidate=].
+ - **Commit and Emission Timing**: A soft navigation is committed as soon as an interaction context
+   satisfies both criteria (a same-document URL change and an attributed contentful paint) while it
+   is the [=document/active soft navigation candidate=]:
+   - If another interaction changes the URL *before* the context has met both criteria (for example,
+     before it paints), the preempted context will not commit or emit a
+     {{PerformanceSoftNavigation}} (unless it later commits another URL and becomes the active
+     candidate again).
+   - Once a context has met both criteria and committed (incrementing the document's
+     [=Window/current navigation id=]), its {{PerformanceSoftNavigation}} entry will still be
+     emitted even if a subsequent interaction commits a new URL before presentation feedback or
+     paint timing flush completes. This ensures reporting reflects each navigation and paint that
+     the user actually observed, even briefly.
+ - **Independent ICP Attribution**: Preemption only affects soft navigation candidacy, not
+   {{InteractionContentfulPaint}} attribution. A preempted interaction context continues to track
+   attributed DOM modifications (with the most recent modification winning for any shared subtree)
+   and emit {{InteractionContentfulPaint}} entries until stopped by subsequent user input or scroll
+   after its first attributed paint.
 
 </div>
 
