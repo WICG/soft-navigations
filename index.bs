@@ -276,28 +276,37 @@ Infrastructure Algorithms {#sec-infra-algos}
 -----------------
 
 <div algorithm>
-  To <dfn>set the current interaction context for event dispatch</dfn> given null or a
-  {{PerformanceEventTiming}} object |timing entry|:
+  To <dfn>set the current interaction context for event dispatch</dfn> given a
+  {{PerformanceEventTiming}} |timing entry|:
 
-  1. If |timing entry| is null, return null.
   1. Let |interaction id| be |timing entry|'s {{PerformanceEventTiming/interactionId}}.
-  1. If |interaction id| is 0, return null.
+  1. [=Assert=] |interaction id| is greater than 0.
   1. Let |event| be |timing entry|'s [=associated event=].
   1. Let |document| be |event|'s [=relevant global object=]'s [=associated Document=].
   1. [=Update interaction contexts for an interaction=] given |document| and |timing entry|.
   1. Let |interaction context| be the result of [=get or create the context for an
      interaction|getting or creating the context for an interaction=] given |document| and
      |timing entry|.
+  1. Let |previous context| be the value of the internal `AsyncContext.Variable`
+     `[[ActiveInteractionContext]]`.
   1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to
      |interaction context|.
-  1. Return |interaction context|.
+  1. Return |previous context|.
 </div>
 
 <div algorithm>
-  To <dfn>unset the current interaction context after event dispatch</dfn>:
+  To <dfn>restore the current interaction context after event dispatch</dfn> given null or an
+  [=InteractionContext=] |previous context|:
 
-  1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to null.
+  1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to
+     |previous context|.
 </div>
+
+Note: Saving and restoring the previous value of `[[ActiveInteractionContext]]`—and skipping both
+steps for non-interaction events—ensures that synchronous nested event dispatches (such as
+`dispatchEvent()`, `HTMLElement.click()`, `focus`, or `input` fired from inside an event handler)
+remain transparent to `[[ActiveInteractionContext]]` and do not clobber the enclosing interaction's
+context, consistent with [[ASYNC-CONTEXT]].
 
 <div algorithm>
   To <dfn>update interaction contexts for an interaction</dfn> given a [=Document=] |document| and a
@@ -861,10 +870,18 @@ to be resolved in future versions of both specifications.
   In the modifications to the DOM specification's [=event dispatch=] algorithm defined in [[EVENT-TIMING]]:
 
   1. Right after the step that sets |timingEntry| to the result of [=initialize and record event
-     timing processing start=], run the following step:
-    1. [=Set the current interaction context for event dispatch=] given |timingEntry|.
-  1. Right before the step that calls [=record event timing processing end=], run the following step:
-    1. [=Unset the current interaction context after event dispatch=].
+     timing processing start=], run the following steps:
+    1. Let |previousContext| be null.
+    1. Let |didSetContext| be false.
+    1. If |timingEntry| is not null and |timingEntry|'s {{PerformanceEventTiming/interactionId}} is
+       not 0:
+      1. Set |previousContext| to the result of [=set the current interaction context for event
+         dispatch|setting the current interaction context for event dispatch=] given |timingEntry|.
+      1. Set |didSetContext| to true.
+  1. Right before the step that calls [=record event timing processing end=], run the following
+     step:
+    1. If |didSetContext| is true, then [=restore the current interaction context after event
+       dispatch=] given |previousContext|.
 </div>
 
 
