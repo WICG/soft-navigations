@@ -959,6 +959,8 @@ Add the following algorithm:
 
 Security & privacy considerations {#priv-sec}
 ===============================================
+Both {{PerformanceSoftNavigation}} and {{InteractionContentfulPaint}} include {{PaintTimingMixin}} and rely on [[PAINT-TIMING]] for their underlying paint timestamps, image load timing, and element exposure checks; see [[PAINT-TIMING#sec-security]] (and [[LARGEST-CONTENTFUL-PAINT#sec-security]] for contentful paint candidates) for the security and privacy considerations covering those shared primitives.
+
 Exposing Soft Navigations to the performance timeline doesn't have security and privacy implications
 on its own.  However, resetting the various paint timing entries as a result of a detected soft
 navigation can have implications, especially before [visited links are
