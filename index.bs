@@ -49,6 +49,7 @@ urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
     text: pending image record; url: #pending-image-record;
     text: pending image record element; url: #pending-image-record-element;
     text: pending paint-timed entries; url: #pending-paint-timed-entries;
+    text: flush paint timings; url: #flush-paint-timings;
 </pre>
 <pre class=link-defaults>
 spec:dom; type:dfn; text:element;
@@ -679,8 +680,8 @@ conditions:
 </div>
 
 <div algorithm>
-  To <dfn>handle paint timing flush for soft navigations</dfn> given a [=Document=] |document| and
-  a [=paint timing info=] |paintTimingInfo|:
+  To <dfn export>handle paint timing flush for soft navigations</dfn> given a [=Document=]
+  |document| and a [=paint timing info=] |paintTimingInfo|:
 
   1. [=map/For each=] <var ignore>interactionId</var> → |interaction context| in |document|'s
      [=document/interaction id to interaction context=]:
@@ -692,6 +693,8 @@ conditions:
          [=InteractionContext/pending soft navigation entry=].
       1. Set |interaction context|'s [=InteractionContext/pending soft navigation entry=] to null.
 </div>
+
+Note: Called directly by [[PAINT-TIMING]]'s [=flush paint timings=] algorithm.
 
 <div algorithm>
   To <dfn>evaluate soft navigation emission</dfn> given a [=Document=] |document|, an
@@ -735,10 +738,9 @@ conditions:
 
 Note: The `navigationId` for this {{PerformanceSoftNavigation}} entry is set automatically when
 it is created, after [=increment the current navigation id=] runs, matching the default behavior of
-other {{PerformanceEntry}} types. When queued via [=queue a paint-timed PerformanceEntry=],
-[=mark paint timing=] also stamps all pending entries for that paint with the final end-of-paint
-[=Window/current navigation id=] before exposing them to script. When a same-document commit occurs
-between the first contentful paint and its flush, storing the entry in
+other {{PerformanceEntry}} types. When queued via [=queue a paint-timed PerformanceEntry=], each
+entry preserves its creation-time `navigationId`. When a same-document commit occurs between the
+first contentful paint and its flush, storing the entry in
 [=InteractionContext/pending soft navigation entry=] preserves the newly incremented `navigationId`
 and avoids exposing `presentationTime` before the flush (and any coarsening wait) runs.
 
@@ -916,20 +918,6 @@ after the UA paints the document. The step added here is expected to occur befor
     1. [=Process a new attributed contentful paint candidate=] given |candidate|, |document|,
        |interaction context|, and |paintTimingInfo|.
 </div>
-
-### Timing flush ### {#sec-paint-timing-flush}
-
-<div algorithm="mark paint timing flush">
-  Change [=mark paint timing=] to append the following step to
-  <var ignore>flushPaintTimings</var>, given a {{Document}} |document| and a [=paint timing info=]
-  |paintTimingInfo|:
-
-  1. [=Handle paint timing flush for soft navigations=] given |document| and |paintTimingInfo|.
-</div>
-
-Note: <var ignore>flushPaintTimings</var> runs after presentation feedback and any coarsening wait
-complete (or synchronously at the end of [=mark paint timing=] if the user agent does not support
-implementation-defined presentation times).
 
 ### Helper algorithms ### {#sec-paint-timing-helpers}
 
