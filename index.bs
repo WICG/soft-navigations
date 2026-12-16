@@ -694,8 +694,6 @@ conditions:
       1. Set |interaction context|'s [=InteractionContext/pending soft navigation entry=] to null.
 </div>
 
-Note: Called directly by [[PAINT-TIMING]]'s [=flush paint timings=] algorithm.
-
 <div algorithm>
   To <dfn>evaluate soft navigation emission</dfn> given a [=Document=] |document|, an
   [=InteractionContext=] |interaction context|, and null or a [=paint timing info=]
@@ -918,6 +916,20 @@ after the UA paints the document. The step added here is expected to occur befor
     1. [=Process a new attributed contentful paint candidate=] given |candidate|, |document|,
        |interaction context|, and |paintTimingInfo|.
 </div>
+
+### Timing flush ### {#sec-paint-timing-flush}
+
+<div algorithm="mark paint timing flush">
+  Change [[PAINT-TIMING]]'s [=flush paint timings=] algorithm, given a {{Document}} |document| and
+  a [=paint timing info=] |paintTimingInfo|, to add the following step immediately after the step
+  that flushes container timing entries:
+
+  1. [=Handle paint timing flush for soft navigations=] given |document| and |paintTimingInfo|.
+</div>
+
+Note: [=Flush paint timings=] runs after presentation feedback and any coarsening wait complete
+(or synchronously at the end of [=mark paint timing=] if the user agent does not support
+implementation-defined presentation times).
 
 ### Helper algorithms ### {#sec-paint-timing-helpers}
 
