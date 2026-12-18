@@ -6,7 +6,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://wicg.github.io/soft-navigations/" rel="canonical">
-  <meta content="74b71b410584c8e25d3789ca330516a2b97ae488" name="revision">
+  <meta content="f0d83480acf2ed88ea17111fdd6afc8017387f4b" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -775,7 +775,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
   <div class="head">
    <h1 class="no-ref p-name" id="title">Soft Navigations and Interaction Contentful Paint</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#CG-DRAFT">Draft Community Group Report</a>,
-    <time class="dt-updated" datetime="2026-12-16">16 December 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-18">18 December 2026</time></p>
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
@@ -2244,13 +2244,13 @@ handles such overlapping interactions through the following model:</p>
     <ul>
      <li><span class="dfn-paneled" id="0f3bdec9">PaintTimingMixin</span>
      <li><span class="dfn-paneled" id="cf22a135">default paint timestamp</span>
+     <li><span class="dfn-paneled" id="76cea803">element</span>
      <li><span class="dfn-paneled" id="3b786c72">exposed for paint timing</span>
      <li><span class="dfn-paneled" id="47f2a645">flush paint timings</span>
      <li><span class="dfn-paneled" id="77a05ba3">mark paint timing</span>
      <li><span class="dfn-paneled" id="0d1464b6">paint timing info</span>
      <li><span class="dfn-paneled" id="eab31e28">paint timing info <small>(for PaintTimingMixin)</small></span>
      <li><span class="dfn-paneled" id="a2de40e9">pending image record</span>
-     <li><span class="dfn-paneled" id="24f32f51">pending image record element</span>
      <li><span class="dfn-paneled" id="4146c846">pending paint-timed entries</span>
      <li><span class="dfn-paneled" id="c5343d08">Queue a paint-timed PerformanceEntry</span>
      <li><span class="dfn-paneled" id="622c1037">rendering update end time</span>
@@ -2563,7 +2563,6 @@ let dfnPanelData = {
 "212ee1f7": {"dfnID":"212ee1f7","dfnText":"data","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-cd-data"}],"title":"6.1.1. Node"}],"url":"https://dom.spec.whatwg.org/#concept-cd-data"},
 "220e841a": {"dfnID":"220e841a","dfnText":"URL and history update steps","external":true,"refSections":[{"refs":[{"id":"ref-for-url-and-history-update-steps"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps"},
 "2454a76f": {"dfnID":"2454a76f","dfnText":"report largest contentful paint","external":true,"refSections":[{"refs":[{"id":"ref-for-report-largest-contentful-paint"}],"title":"6.4.2. Post-paint"}],"url":"https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint"},
-"24f32f51": {"dfnID":"24f32f51","dfnText":"pending image record element","external":true,"refSections":[{"refs":[{"id":"ref-for-pending-image-record-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
 "27d9b7ea": {"dfnID":"27d9b7ea","dfnText":"element","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-element\u2460"},{"id":"ref-for-concept-element\u2461"}],"title":"6.4.2. Post-paint"}],"url":"https://dom.spec.whatwg.org/#concept-element"},
 "296f3551": {"dfnID":"296f3551","dfnText":"Element","external":true,"refSections":[{"refs":[{"id":"ref-for-element"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#element"},
 "2d66008b": {"dfnID":"2d66008b","dfnText":"interaction","external":true,"refSections":[{"refs":[{"id":"ref-for-interaction"}],"title":"6.3. Event Timing integration"}],"url":"https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html#interaction"},
@@ -2594,6 +2593,7 @@ let dfnPanelData = {
 "6d273060": {"dfnID":"6d273060","dfnText":"replace","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-navigationtype-replace"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationtype-replace"},
 "6d7bbcbe": {"dfnID":"6d7bbcbe","dfnText":"increment the current navigation id","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2460"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id\u2461"},{"id":"ref-for-dfn-increment-the-current-navigation-id\u2462"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://w3c.github.io/performance-timeline/#dfn-increment-the-current-navigation-id"},
 "6d8bccc7": {"dfnID":"6d8bccc7","dfnText":"PerformanceEventTiming","external":true,"refSections":[{"refs":[{"id":"ref-for-performanceeventtiming"},{"id":"ref-for-performanceeventtiming\u2460"},{"id":"ref-for-performanceeventtiming\u2461"}],"title":"3.4. Infrastructure Algorithms"}],"url":"https://w3c.github.io/event-timing/#performanceeventtiming"},
+"76cea803": {"dfnID":"76cea803","dfnText":"element","external":true,"refSections":[{"refs":[{"id":"ref-for-pending-image-record-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"}],"url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
 "77a05ba3": {"dfnID":"77a05ba3","dfnText":"mark paint timing","external":true,"refSections":[{"refs":[{"id":"ref-for-mark-paint-timing"},{"id":"ref-for-mark-paint-timing\u2460"}],"title":"6.4.1. Pre-paint"},{"refs":[{"id":"ref-for-mark-paint-timing\u2461"}],"title":"6.4.2. Post-paint"},{"refs":[{"id":"ref-for-mark-paint-timing\u2462"}],"title":"6.4.3. Timing flush"}],"url":"https://w3c.github.io/paint-timing/#mark-paint-timing"},
 "77b4c09a": {"dfnID":"77b4c09a","dfnText":"assert","external":true,"refSections":[{"refs":[{"id":"ref-for-assert"},{"id":"ref-for-assert\u2460"},{"id":"ref-for-assert\u2461"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-assert\u2462"},{"id":"ref-for-assert\u2463"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://infra.spec.whatwg.org/#assert"},
 "7d4424b2": {"dfnID":"7d4424b2","dfnText":"remove","external":true,"refSections":[{"refs":[{"id":"ref-for-map-remove"},{"id":"ref-for-map-remove\u2460"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://infra.spec.whatwg.org/#map-remove"},
@@ -3109,15 +3109,15 @@ let refsData = {
 "https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint": {"displayText":"report largest contentful paint","export":true,"for_":[],"level":"1","normative":true,"shortname":"largest-contentful-paint","spec":"largest-contentful-paint","status":"current","text":"report largest contentful paint","type":"dfn","url":"https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint"},
 "https://w3c.github.io/paint-timing/#default-paint-timestamp": {"displayText":"default paint timestamp","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"default paint timestamp","type":"dfn","url":"https://w3c.github.io/paint-timing/#default-paint-timestamp"},
 "https://w3c.github.io/paint-timing/#exposed-for-paint-timing": {"displayText":"exposed for paint timing","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"exposed for paint timing","type":"dfn","url":"https://w3c.github.io/paint-timing/#exposed-for-paint-timing"},
-"https://w3c.github.io/paint-timing/#flush-paint-timings": {"displayText":"flush paint timings","export":true,"for_":[],"level":"","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"anchor-block","text":"flush paint timings","type":"dfn","url":"https://w3c.github.io/paint-timing/#flush-paint-timings"},
+"https://w3c.github.io/paint-timing/#flush-paint-timings": {"displayText":"flush paint timings","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"flush paint timings","type":"dfn","url":"https://w3c.github.io/paint-timing/#flush-paint-timings"},
 "https://w3c.github.io/paint-timing/#mark-paint-timing": {"displayText":"mark paint timing","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"mark paint timing","type":"dfn","url":"https://w3c.github.io/paint-timing/#mark-paint-timing"},
 "https://w3c.github.io/paint-timing/#paint-timing-info": {"displayText":"paint timing info","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"paint timing info","type":"dfn","url":"https://w3c.github.io/paint-timing/#paint-timing-info"},
 "https://w3c.github.io/paint-timing/#paint-timing-info-rendering-update-end-time": {"displayText":"rendering update end time","export":true,"for_":["paint timing info"],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"rendering update end time","type":"dfn","url":"https://w3c.github.io/paint-timing/#paint-timing-info-rendering-update-end-time"},
 "https://w3c.github.io/paint-timing/#painttimingmixin": {"displayText":"PaintTimingMixin","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"PaintTimingMixin","type":"interface","url":"https://w3c.github.io/paint-timing/#painttimingmixin"},
 "https://w3c.github.io/paint-timing/#painttimingmixin-paint-timing-info": {"displayText":"paint timing info","export":true,"for_":["PaintTimingMixin"],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"paint timing info","type":"dfn","url":"https://w3c.github.io/paint-timing/#painttimingmixin-paint-timing-info"},
-"https://w3c.github.io/paint-timing/#pending-image-record": {"displayText":"pending image record","export":true,"for_":[],"level":"","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"anchor-block","text":"pending image record","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record"},
-"https://w3c.github.io/paint-timing/#pending-image-record-element": {"displayText":"pending image record element","export":true,"for_":[],"level":"","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"anchor-block","text":"pending image record element","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
-"https://w3c.github.io/paint-timing/#pending-paint-timed-entries": {"displayText":"pending paint-timed entries","export":true,"for_":[],"level":"","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"anchor-block","text":"pending paint-timed entries","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-paint-timed-entries"},
+"https://w3c.github.io/paint-timing/#pending-image-record": {"displayText":"pending image record","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"pending image record","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record"},
+"https://w3c.github.io/paint-timing/#pending-image-record-element": {"displayText":"element","export":true,"for_":["pending image record"],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"element","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-image-record-element"},
+"https://w3c.github.io/paint-timing/#pending-paint-timed-entries": {"displayText":"pending paint-timed entries","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"pending paint-timed entries","type":"dfn","url":"https://w3c.github.io/paint-timing/#pending-paint-timed-entries"},
 "https://w3c.github.io/paint-timing/#queue-a-paint-timed-performanceentry": {"displayText":"Queue a paint-timed PerformanceEntry","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"queue a paint-timed performanceentry","type":"dfn","url":"https://w3c.github.io/paint-timing/#queue-a-paint-timed-performanceentry"},
 "https://w3c.github.io/paint-timing/#timing-eligible": {"displayText":"timing-eligible","export":true,"for_":[],"level":"1","normative":true,"shortname":"paint-timing","spec":"paint-timing","status":"current","text":"timing-eligible","type":"dfn","url":"https://w3c.github.io/paint-timing/#timing-eligible"},
 "https://w3c.github.io/performance-timeline/#dfn-current-navigation-id": {"displayText":"current navigation id","export":true,"for_":["Window"],"level":"1","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"current","text":"current navigation id","type":"dfn","url":"https://w3c.github.io/performance-timeline/#dfn-current-navigation-id"},
