@@ -44,15 +44,9 @@ urlPrefix: https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html
     text: record event timing processing end; url: #record-event-timing-processing-end;
     text: associated event; url: #performanceeventtiming-associated-event;
     text: interaction; url: #interaction;
-urlPrefix: https://w3c.github.io/paint-timing/; spec: PAINT-TIMING
-  type: dfn;
-    text: pending image record; url: #pending-image-record;
-    text: pending image record element; url: #pending-image-record-element;
-    text: pending paint-timed entries; url: #pending-paint-timed-entries;
-    text: flush paint timings; url: #flush-paint-timings;
 </pre>
 <pre class=link-defaults>
-spec:dom; type:dfn; text:element;
+spec:dom; type:dfn; for:/; text:element;
 spec:dom; type:dfn; for:/; text:document;
 spec:dom; type:dfn; for:/; text:node;
 spec:html; type:dfn; for:/; text:global object;
@@ -415,7 +409,7 @@ Interaction Contentful Paint Algorithms {#sec-interaction-contentful-paint-algos
 
   1. Let |contextToCandidateSets| be a new [=/map=].
   1. [=set/For each=] |record| of |paintedImages|:
-    1. Let |element| be |record|'s [=pending image record element|element=].
+    1. Let |element| be |record|'s [=pending image record/element=].
     1. Let |interaction context| be the result of [=getting the paint attribution interaction
        context=] for |element|.
     1. If |interaction context| is null, continue.
