@@ -129,17 +129,56 @@ To group performance metrics (such as event timings, layout shifts, resource loa
 long animation frames) by navigation, the performance timeline is sliced into
 segments using a {{PerformanceEntry/navigationId}} attribute on {{PerformanceEntry}}.
 
-Sharing a {{PerformanceEntry/navigationId}} means that entries belong to the same timeline segment.
-It does not mean that each entry measures a navigation or was caused by that navigation.
-For example, an {{InteractionContentfulPaint}} entry can be reported for an interaction that
-updates content without changing the URL. Such an entry shares the current navigation's
-{{PerformanceEntry/navigationId}}. Its {{InteractionContentfulPaint/interactionId}} identifies the
-interaction that caused the paint.
+Conceptually, {{PerformanceEntry/navigationId}} marks *when* an entry happened, whereas
+{{PerformanceEventTiming/interactionId}} marks *why* it happened. Sharing a
+{{PerformanceEntry/navigationId}} means that entries belong to the same timeline segment; it does
+not mean that each entry measures a navigation or was caused by that navigation. For example, an
+{{InteractionContentfulPaint}} entry can be reported for an interaction that updates content without
+changing the URL. Such an entry shares the current navigation's {{PerformanceEntry/navigationId}},
+while its {{InteractionContentfulPaint/interactionId}} identifies the interaction that caused the
+paint.
 
-Determining the exact slice point for a transition that spans time is complex. To ensure
-consistent attribution, this specification adopts a model where the timeline is not sliced
+Determining the exact slice point for a transition that spans time is complex. In the `fetch()`
+pattern from [[#sec-intro]], the initiating interaction and the `fetch()` both happened during the
+previous navigation—and therefore carry the previous {{PerformanceEntry/navigationId}}—even though
+the response's asynchronous continuation updates the URL and renders new content, causing a
+[=soft navigation=]. This interval between the initiating interaction and the committed navigation
+is a transitional gray area where the page is moving toward the new navigation but has not yet
+arrived. To ensure consistent timeline slicing, this specification does not slice the timeline
 immediately upon every URL modification; instead, the transition is deferred until a
 [=soft navigation=] is ready to be emitted to the performance timeline.
+
+Note: In this model, the *time* at which the document URL changes is just an effect, much as is true
+for cross-document navigations. Some applications adjust the URL very early—perhaps synchronously
+inside the initial event handler—while others defer the URL change until critical resources are
+successfully fetched. Likewise, the initial {{PerformanceSoftNavigation}} entry does not mark the
+end of loading: additional resources, rendering updates, and subsequent
+{{InteractionContentfulPaint}} entries can continue to occur after it is emitted.
+
+Once the timeline advances and the document enters the new navigation segment, every subsequent
+entry receives the new {{PerformanceEntry/navigationId}}—whether or not it was actually caused by
+the new navigation. Work originating from a previous interaction or from the original page load can
+still produce entries after the slice point, so {{PerformanceEntry/navigationId}} alone cannot tell
+whether an entry was caused by the new navigation or by earlier activity.
+
+Causal attribution complements timeline slicing on both sides of this boundary. Various performance
+entries are stamped with {{PerformanceEventTiming/interactionId}} when attribution is known—today on
+entries such as {{PerformanceEventTiming}}, {{InteractionContentfulPaint}}, and
+{{PerformanceSoftNavigation}}, with future work planned to stamp it on additional entry types (such
+as [[RESOURCE-TIMING]] entries and [[LONG-ANIMATION-FRAMES]] scripts):
+
+ * **Before the slice:** Entries created during the transitional period carry the previous
+   {{PerformanceEntry/navigationId}}, yet those stamped with
+   {{PerformanceEventTiming/interactionId}} can still be linked to the resulting
+   {{PerformanceSoftNavigation}}, which exposes the same
+   {{PerformanceSoftNavigation/interactionId}}.
+ * **After the slice:** {{PerformanceEventTiming/interactionId}} also helps in reverse—entries
+   created during the new navigation segment that stem from an earlier interaction remain attributed
+   to that earlier interaction rather than being conflated with work caused by the new navigation.
+
+In the future, the platform could go beyond {{PerformanceEventTiming/interactionId}} for causal
+marking and adopt a full trace context identifier, enabling causal attribution across work that did
+not originate from a user interaction (such as the initial page load or background tasks).
 
 For a detailed discussion of the design trade-offs, attribution rules, and edge cases, see
 the [[PERFORMANCE-TIMELINE]] issue
@@ -639,14 +678,8 @@ trigger its emission.
 <br><br>
 However, future iterations could evaluate whether a soft navigation could be considered committed
 immediately upon URL modification, prior to the first paint. In such a model, this method might
-return null at the time of emission.
-<br><br>
-The primary design consideration for this timing is the attribution of other timeline entries (e.g.,
-`LayoutShift`, `PerformanceResourceTiming`, `LongAnimationFrameTiming`, etc) that occur in the
-interval between the URL modification and the first paint.  Many sites commit the new URL
-immediately upon initiating a fetch request, for example, even while the current page remains in the
-previous navigation state.  To ensure consistent timeline slicing, this specification attributes all
-such entries to the *previous* navigation identifier until the first paint confirms the transition.
+return null at the time of emission. See [[#sec-timeline-slicing]] for the timeline-slicing
+trade-offs behind deferring commitment until the first attributed contentful paint.
 
 Soft Navigation Algorithms {#sec-soft-nav-algos}
 -----------------
