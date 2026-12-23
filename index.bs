@@ -35,14 +35,11 @@ urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
 urlPrefix: https://w3c.github.io/largest-contentful-paint/; spec: LARGEST-CONTENTFUL-PAINT
   type: dfn;
     text: has dispatched scroll event; url: #has-dispatched-scroll-event;
-urlPrefix: https://pr-preview.s3.amazonaws.com/mmocny/event-timing/pull/165.html; spec: EVENT-TIMING;
+urlPrefix: https://w3c.github.io/event-timing/; spec: EVENT-TIMING;
   type: dfn;
-    text: interaction count; url: #window-interaction-count;
-    text: initial interactionId value; url: #window-initial-interactionid-value;
-    text: interactionId increment; url: #window-interactionid-increment;
-    text: initialize and record event timing processing start; url: #initialize-and-record-event-timing-processing-start;
-    text: record event timing processing end; url: #record-event-timing-processing-end;
-    text: associated event; url: #performanceeventtiming-associated-event;
+    text: get the next interactionId; url: #get-the-next-interactionid;
+    text: mark interaction dispatch start; url: #mark-interaction-dispatch-start;
+    text: mark interaction dispatch end; url: #mark-interaction-dispatch-end;
     text: interaction; url: #interaction;
 </pre>
 <pre class=link-defaults>
@@ -281,6 +278,8 @@ Each [=document=] has:
 * A <dfn for=document>propagated node state</dfn>, a [=map=] of [=Node=] to
   [=InteractionPaintTimingNodeState=], initially empty.
 * An <dfn for=document>is interaction paint timing dirty</dfn>, a boolean, initially false.
+* An <dfn for=document>active dispatch previous interaction contexts</dfn>, a [=map=] of
+  {{PerformanceEventTiming}} to null or an [=InteractionContext=], initially empty.
 
 Note: The [=document/current modification generation id=] changes when a relevant DOM modification
 occurs with a different [=InteractionContext=] from the previous modification. This allows grouping
@@ -292,28 +291,35 @@ Infrastructure Algorithms {#sec-infra-algos}
 -----------------
 
 <div algorithm>
-  To <dfn>set the current interaction context for event dispatch</dfn> given a
-  {{PerformanceEventTiming}} |timing entry|:
+  To <dfn>set the current interaction context for event dispatch</dfn> given a {{Window}} |window|
+  and a {{PerformanceEventTiming}} |timing entry|:
 
   1. Let |interaction id| be |timing entry|'s {{PerformanceEventTiming/interactionId}}.
-  1. [=Assert=] |interaction id| is greater than 0.
-  1. Let |event| be |timing entry|'s [=associated event=].
-  1. Let |document| be |event|'s [=relevant global object=]'s [=associated Document=].
+  1. If |interaction id| is 0, return.
+  1. Let |document| be |window|'s [=associated Document=].
   1. [=Update interaction contexts for an interaction=] given |document| and |timing entry|.
   1. Let |interaction context| be the result of [=get or create the context for an
      interaction|getting or creating the context for an interaction=] given |document| and
      |timing entry|.
   1. Let |previous context| be the value of the internal `AsyncContext.Variable`
      `[[ActiveInteractionContext]]`.
+  1. Set |document|'s [=document/active dispatch previous interaction contexts=][|timing entry|] to
+     |previous context|.
   1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to
      |interaction context|.
-  1. Return |previous context|.
 </div>
 
 <div algorithm>
-  To <dfn>restore the current interaction context after event dispatch</dfn> given null or an
-  [=InteractionContext=] |previous context|:
+  To <dfn>restore the current interaction context after event dispatch</dfn> given a {{Window}}
+  |window| and a {{PerformanceEventTiming}} |timing entry|:
 
+  1. Let |document| be |window|'s [=associated Document=].
+  1. If |document|'s [=document/active dispatch previous interaction contexts=][|timing entry|]
+     does not [=map/exist=], return.
+  1. Let |previous context| be |document|'s [=document/active dispatch previous interaction
+     contexts=][|timing entry|].
+  1. [=map/Remove=] |document|'s [=document/active dispatch previous interaction
+     contexts=][|timing entry|].
   1. Set the value of the internal `AsyncContext.Variable` `[[ActiveInteractionContext]]` to
      |previous context|.
 </div>
@@ -840,10 +846,10 @@ The following event types are considered to be part of an [=interaction=] (as de
   * `hashchange`
 
 When these events are dispatched as a result of a user interaction, the user agent must assign them
-a unique {{PerformanceEventTiming/interactionId}} obtained by [=getting the next interactionId=]
-for the document's [=relevant global object=]. If an event is triggered by a previous interaction
-that already has an assigned {{PerformanceEventTiming/interactionId}}, the user agent should reuse
-that same identifier.
+a unique {{PerformanceEventTiming/interactionId}} obtained by [=get the next interactionId|getting
+the next interactionId=] for the document's [=relevant global object=]. If an event is triggered by
+a previous interaction that already has an assigned {{PerformanceEventTiming/interactionId}}, the
+user agent should reuse that same identifier.
 
 Note:These events are only reported as primary interactions when they are the initiating event from
 a user action (e.g., clicking the browser UI's back button). In most other scenarios—such as a
@@ -859,40 +865,27 @@ tracking soft navigations and assigning `interactionId`. This specification does
 event types to be exposed as `PerformanceEventTiming` entries to the performance timeline, leaving
 that determination to the [[EVENT-TIMING]] specification.
 
-Note: The [[EVENT-TIMING]] specification is expected to be updated to explicitly define
-`processingStart` and `processingEnd` hooks, and to ensure `interactionId` assignment happens early
-enough for this integration. Today, `interactionId` assignment is typically deferred until the end
-of the event processing.
+<div algorithm="mark interaction dispatch start additions">
+  In [[EVENT-TIMING]]'s [=mark interaction dispatch start=] algorithm, given a {{Window}} |window|
+  and a {{PerformanceEventTiming}} |timingEntry|:
 
-Issue: This specification uses `unsigned long long` for **interactionId** to ensure a safe global
-counter, while [[EVENT-TIMING]] currently defines it as `unsigned long`. This mismatch is expected
-to be resolved in future versions of both specifications.
-
-<div algorithm>
-  To <dfn>get the next interactionId</dfn> for a {{Window}} |window|:
-
-  1. Set |window|'s [=interaction count=] to |window|'s [=interaction count=] plus 1.
-  1. Return |window|'s [=initial interactionId value=] plus (|window|'s [=interaction count=]
-     times |window|'s [=interactionId increment=]).
+  1. [=Set the current interaction context for event dispatch=] given |window| and |timingEntry|.
 </div>
 
-<div algorithm="additions to DOM event dispatch">
-  In the modifications to the DOM specification's [=event dispatch=] algorithm defined in [[EVENT-TIMING]]:
+<div algorithm="mark interaction dispatch end additions">
+  In [[EVENT-TIMING]]'s [=mark interaction dispatch end=] algorithm, given a {{Window}} |window|
+  and a {{PerformanceEventTiming}} |timingEntry|:
 
-  1. Right after the step that sets |timingEntry| to the result of [=initialize and record event
-     timing processing start=], run the following steps:
-    1. Let |previousContext| be null.
-    1. Let |didSetContext| be false.
-    1. If |timingEntry| is not null and |timingEntry|'s {{PerformanceEventTiming/interactionId}} is
-       not 0:
-      1. Set |previousContext| to the result of [=set the current interaction context for event
-         dispatch|setting the current interaction context for event dispatch=] given |timingEntry|.
-      1. Set |didSetContext| to true.
-  1. Right before the step that calls [=record event timing processing end=], run the following
-     step:
-    1. If |didSetContext| is true, then [=restore the current interaction context after event
-       dispatch=] given |previousContext|.
+  1. [=Restore the current interaction context after event dispatch=] given |window| and
+     |timingEntry|.
 </div>
+
+Issue(w3c/event-timing#169): Because [[EVENT-TIMING]] currently defers assigning an
+{{PerformanceEventTiming/interactionId}} for `pointerdown` until `pointerup` or `pointercancel`,
+`pointerdown`'s {{PerformanceEventTiming/interactionId}} getter returns 0 at
+[=mark interaction dispatch start=], so no [=InteractionContext=] is established during
+`pointerdown` dispatch until `pointerdown` assigns its {{PerformanceEventTiming/interactionId}}
+eagerly.
 
 
 Paint Timing integration {#sec-paint-timing-integration}
