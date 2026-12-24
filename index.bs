@@ -35,12 +35,6 @@ urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
 urlPrefix: https://w3c.github.io/largest-contentful-paint/; spec: LARGEST-CONTENTFUL-PAINT
   type: dfn;
     text: has dispatched scroll event; url: #has-dispatched-scroll-event;
-urlPrefix: https://w3c.github.io/event-timing/; spec: EVENT-TIMING;
-  type: dfn;
-    text: get the next interactionId; url: #get-the-next-interactionid;
-    text: mark interaction dispatch start; url: #mark-interaction-dispatch-start;
-    text: mark interaction dispatch end; url: #mark-interaction-dispatch-end;
-    text: interaction; url: #interaction;
 </pre>
 <pre class=link-defaults>
 spec:dom; type:dfn; for:/; text:element;
