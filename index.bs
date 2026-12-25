@@ -32,9 +32,9 @@ urlPrefix: https://dom.spec.whatwg.org/; spec: DOM;
   type: dfn;
     text: event dispatch; url: #concept-event-dispatch;
     text: node insert; url: #concept-node-insert;
-urlPrefix: https://w3c.github.io/largest-contentful-paint/; spec: LARGEST-CONTENTFUL-PAINT
+urlPrefix: https://w3c.github.io/event-timing/; spec: EVENT-TIMING;
   type: dfn;
-    text: has dispatched scroll event; url: #has-dispatched-scroll-event;
+    text: mark user-initiated scroll; url: #mark-user-initiated-scroll;
 </pre>
 <pre class=link-defaults>
 spec:dom; type:dfn; for:/; text:element;
@@ -341,10 +341,9 @@ context, consistent with [[ASYNC-CONTEXT]].
 </div>
 
 <div algorithm>
-  To <dfn>update interaction contexts for scroll</dfn> given a [=Document=] |document|:
+  To <dfn>update interaction contexts for scroll</dfn> given a [=Document=] |document| and a
+  {{DOMHighResTimeStamp}} |timestamp|:
 
-  1. Let |timestamp| be the [=current high resolution time=] given |document|'s
-     [=relevant global object=].
   1. [=map/For each=] <var ignore>interaction id</var> → |interaction context| in |document|'s
      [=document/interaction id to interaction context=]:
     1. If |interaction context|'s [=InteractionContext/first contentful paint timing info=] is null,
@@ -791,23 +790,6 @@ DOM integration {#sec-dom-integration}
   1. [=Record a node as modified for interaction paint timing=] given |node|.
 </div>
 
-### Event dispatch ### {#sec-dom-event-dispatch}
-
-<div algorithm="additions to DOM event dispatch for scroll">
-  In the DOM specification's [=event dispatch=] algorithm, given |event| and |target|, right after
-  step 1:
-
-  1. If |target|'s [=relevant global object=] is a {{Window}} object, |event|'s {{Event/isTrusted}}
-     is true, and |event| would trigger [=has dispatched scroll event=] (as defined in
-     [[LARGEST-CONTENTFUL-PAINT]]), then [=update interaction contexts for scroll=] given |target|'s
-     [=relevant global object=]'s [=associated Document=].
-</div>
-
-Issue(w3c/largest-contentful-paint#105): Like [[LARGEST-CONTENTFUL-PAINT]], only user-initiated
-scrolls (not programmatic scrolls such as `scrollTo()` or `scrollLeft`) should stop recording. This
-hook delegates to [=has dispatched scroll event=] so it stays aligned once DOM / CSSOM View provides
-a concept for user-initiated scrolls.
-
 
 HTML integration {#sec-html}
 -----------------
@@ -841,9 +823,10 @@ The following event types are considered to be part of an [=interaction=] (as de
 
 When these events are dispatched as a result of a user interaction, the user agent must assign them
 a unique {{PerformanceEventTiming/interactionId}} obtained by [=get the next interactionId|getting
-the next interactionId=] for the document's [=relevant global object=]. If an event is triggered by
-a previous interaction that already has an assigned {{PerformanceEventTiming/interactionId}}, the
-user agent should reuse that same identifier.
+the next interactionId=] given the document's [=relevant global object=] and the [=current high
+resolution time=] given that global object. If an event is triggered by a previous interaction that
+already has an assigned {{PerformanceEventTiming/interactionId}}, the user agent should reuse that
+same identifier.
 
 Note:These events are only reported as primary interactions when they are the initiating event from
 a user action (e.g., clicking the browser UI's back button). In most other scenarios—such as a
@@ -881,6 +864,13 @@ Issue(w3c/event-timing#169): Because [[EVENT-TIMING]] currently defers assigning
 `pointerdown` dispatch until `pointerdown` assigns its {{PerformanceEventTiming/interactionId}}
 eagerly.
 
+<div algorithm="mark user-initiated scroll additions">
+  In [[EVENT-TIMING]]'s [=mark user-initiated scroll=] algorithm, given a {{Window}} |window| and a
+  {{DOMHighResTimeStamp}} |timestamp|:
+
+  1. [=Update interaction contexts for scroll=] given |window|'s [=associated Document=] and
+     |timestamp|.
+</div>
 
 Paint Timing integration {#sec-paint-timing-integration}
 -----------------
