@@ -6,7 +6,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/cg-draft" rel="stylesheet">
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://wicg.github.io/soft-navigations/" rel="canonical">
-  <meta content="e3e648e6bce0d1010af189f81deca41a35104a30" name="revision">
+  <meta content="8b71838582d17b822962392d2a21519c3a10fbe3" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -1461,7 +1461,8 @@ allows developers to monitor rendering updates for all interactions.</p>
         <p>Otherwise, <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#map-remove" id="ref-for-map-remove②">remove</a> <var>document</var>’s <a data-link-type="dfn" href="#document-marked-node-state" id="ref-for-document-marked-node-state④">marked node state</a>[<var>node</var>].</p>
       </ol>
      <li data-md>
-      <p>If <var>inherited node state</var> is not null and <var>node</var> is <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#timing-eligible" id="ref-for-timing-eligible">timing-eligible</a>:</p>
+      <p>If <var>inherited node state</var> is not null and (<var>node</var> is a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#text" id="ref-for-text①">Text</a></code> <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑤">node</a> or <var>node</var> is an
+ <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-element" id="ref-for-concept-element①">element</a> that is <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#timing-eligible" id="ref-for-timing-eligible">timing-eligible</a>):</p>
       <ol>
        <li data-md>
         <p>Let <var>attribution element</var> be the result of <a data-link-type="dfn" href="#get-the-attribution-element" id="ref-for-get-the-attribution-element">getting the attribution element</a> for <var>node</var>.</p>
@@ -1496,7 +1497,7 @@ merging these steps with another (pre-paint) tree walk, as long as the relevant 
 before paint.</p>
    <div class="algorithm" data-algorithm="get the paint attribution interaction context">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-paint-attribution-interaction-context">get the paint attribution interaction context</dfn> for a given <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑤">Node</a> <var>node</var>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-paint-attribution-interaction-context">get the paint attribution interaction context</dfn> for a given <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑥">Node</a> <var>node</var>:
 
 
     <ol>
@@ -1728,7 +1729,7 @@ and avoids exposing <code class="highlight" data-language="javascript">presentat
    <h4 class="heading settled" data-level="6.1.1" id="sec-html-node"><span class="secno">6.1.1. </span><span class="content">Node</span><a class="self-link" href="#sec-html-node"></a></h4>
    <div class="algorithm" data-algorithm="additions to node insert">
     
-  At <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node-insert" id="ref-for-concept-node-insert">node insert</a>, or when a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑥">node</a> <var>node</var> is modified in one of the following ways:
+  At <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node-insert" id="ref-for-concept-node-insert">node insert</a>, or when a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑦">node</a> <var>node</var> is modified in one of the following ways:
 
 
     <ul>
@@ -1737,7 +1738,7 @@ and avoids exposing <code class="highlight" data-language="javascript">presentat
      <li data-md>
       <p>A resource attribute (such as <code class="highlight" data-language="javascript">src</code> on an <code class="highlight" data-language="javascript">img</code> or <code class="highlight" data-language="javascript">video</code> element) is modified.</p>
      <li data-md>
-      <p>The <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-cd-data" id="ref-for-concept-cd-data">data</a> of a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#text" id="ref-for-text①">Text</a></code> <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑦">node</a> is modified (via <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-cd-replace" id="ref-for-concept-cd-replace">replace data</a>).</p>
+      <p>The <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-cd-data" id="ref-for-concept-cd-data">data</a> of a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#text" id="ref-for-text②">Text</a></code> <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑧">node</a> is modified (via <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-cd-replace" id="ref-for-concept-cd-replace">replace data</a>).</p>
      <li data-md>
       <p>The rendered value of a form control (such as an <code class="highlight" data-language="javascript">input</code> element’s value) is modified.</p>
     </ul>
@@ -1863,7 +1864,7 @@ after the UA paints the document. The step added here is expected to occur befor
   and stamped), change <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#mark-paint-timing" id="ref-for-mark-paint-timing②">mark paint timing</a> to add the following step immediately after the step
   that calls <a data-link-type="dfn" href="https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint" id="ref-for-report-largest-contentful-paint">report largest contentful paint</a>, given a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#document" id="ref-for-document②">Document</a></code> <var>document</var>, a
   <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info⑥">paint timing info</a> <var>paintTimingInfo</var>, an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set②">ordered set</a> of <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#pending-image-record" id="ref-for-pending-image-record①">pending image records</a>
-  <var>paintedImages</var>, and an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set③">ordered set</a> of <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-element" id="ref-for-concept-element①">elements</a> <var>paintedTextNodes</var>:
+  <var>paintedImages</var>, and an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set③">ordered set</a> of <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-element" id="ref-for-concept-element②">elements</a> <var>paintedTextNodes</var>:
 
 
     <ol>
@@ -1876,7 +1877,7 @@ after the UA paints the document. The step added here is expected to occur befor
     
   To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="report-interaction-contentful-paints-and-soft-navigations">report interaction contentful paints and soft navigations</dfn> given a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#document" id="ref-for-document③">Document</a></code>
   <var>document</var>, a <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#paint-timing-info" id="ref-for-paint-timing-info⑦">paint timing info</a> <var>paintTimingInfo</var>, an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set④">ordered set</a> of
-  <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#pending-image-record" id="ref-for-pending-image-record②">pending image records</a> <var>paintedImages</var>, and an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set⑤">ordered set</a> of <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-element" id="ref-for-concept-element②">elements</a>
+  <a data-link-type="dfn" href="https://w3c.github.io/paint-timing/#pending-image-record" id="ref-for-pending-image-record②">pending image records</a> <var>paintedImages</var>, and an <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#ordered-set" id="ref-for-ordered-set⑤">ordered set</a> of <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-element" id="ref-for-concept-element③">elements</a>
   <var>paintedTextNodes</var>:
 
 
@@ -1923,7 +1924,7 @@ implementation-defined presentation times).</p>
    <p>Add the following algorithm:</p>
    <div class="algorithm" data-algorithm="reset paint tracking">
     
- To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="reset-paint-tracking">reset paint tracking</dfn> for a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑧">Node</a> <var>node</var>:
+ To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="reset-paint-tracking">reset paint tracking</dfn> for a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑨">Node</a> <var>node</var>:
 
 
     <ol>
@@ -1940,12 +1941,12 @@ updated to support repaints. <a href="https://github.com/WICG/soft-navigations/i
    <p>Add the following algorithm:</p>
    <div class="algorithm" data-algorithm="get the attribution element">
     
-  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-attribution-element">get the attribution element</dfn> for a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node⑨">Node</a> <var>node</var>:
+  To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="get-the-attribution-element">get the attribution element</dfn> for a <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node①⓪">Node</a> <var>node</var>:
 
 
     <ol>
      <li data-md>
-      <p>If <var>node</var> is a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#text" id="ref-for-text②">Text</a></code> <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node①⓪">node</a>, then return the <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#element" id="ref-for-element">Element</a></code> that determines the
+      <p>If <var>node</var> is a <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#text" id="ref-for-text③">Text</a></code> <a data-link-type="dfn" href="https://dom.spec.whatwg.org/#concept-node" id="ref-for-concept-node①①">node</a>, then return the <code class="idl" data-language="none"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#element" id="ref-for-element">Element</a></code> that determines the
  <a data-link-type="dfn" href="https://drafts.csswg.org/css-display-4/#containing-block" id="ref-for-containing-block">containing block</a> of <var>node</var>.</p>
      <li data-md>
       <p>Otherwise, return <var>node</var>.</p>
@@ -2517,10 +2518,10 @@ let dfnPanelData = {
 "212ee1f7": {"dfnID":"212ee1f7","dfnText":"data","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-cd-data"}],"title":"6.1.1. Node"}],"url":"https://dom.spec.whatwg.org/#concept-cd-data"},
 "220e841a": {"dfnID":"220e841a","dfnText":"URL and history update steps","external":true,"refSections":[{"refs":[{"id":"ref-for-url-and-history-update-steps"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps"},
 "2454a76f": {"dfnID":"2454a76f","dfnText":"report largest contentful paint","external":true,"refSections":[{"refs":[{"id":"ref-for-report-largest-contentful-paint"}],"title":"6.4.2. Post-paint"}],"url":"https://w3c.github.io/largest-contentful-paint/#report-largest-contentful-paint"},
-"27d9b7ea": {"dfnID":"27d9b7ea","dfnText":"element","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-element①"},{"id":"ref-for-concept-element②"}],"title":"6.4.2. Post-paint"}],"url":"https://dom.spec.whatwg.org/#concept-element"},
+"27d9b7ea": {"dfnID":"27d9b7ea","dfnText":"element","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-element"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-concept-element①"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-element②"},{"id":"ref-for-concept-element③"}],"title":"6.4.2. Post-paint"}],"url":"https://dom.spec.whatwg.org/#concept-element"},
 "296f3551": {"dfnID":"296f3551","dfnText":"Element","external":true,"refSections":[{"refs":[{"id":"ref-for-element"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#element"},
 "2e0845d9": {"dfnID":"2e0845d9","dfnText":"navigationId","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-navigationid"},{"id":"ref-for-dom-performanceentry-navigationid①"},{"id":"ref-for-dom-performanceentry-navigationid②"},{"id":"ref-for-dom-performanceentry-navigationid③"},{"id":"ref-for-dom-performanceentry-navigationid④"},{"id":"ref-for-dom-performanceentry-navigationid⑤"},{"id":"ref-for-dom-performanceentry-navigationid⑥"},{"id":"ref-for-dom-performanceentry-navigationid⑦"},{"id":"ref-for-dom-performanceentry-navigationid⑧"}],"title":"2. Performance Timeline Slicing"}],"url":"https://w3c.github.io/performance-timeline/#dom-performanceentry-navigationid"},
-"2ef14d2e": {"dfnID":"2ef14d2e","dfnText":"nodes","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node"},{"id":"ref-for-concept-node①"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-concept-node②"},{"id":"ref-for-concept-node③"},{"id":"ref-for-concept-node④"},{"id":"ref-for-concept-node⑤"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-node⑥"},{"id":"ref-for-concept-node⑦"}],"title":"6.1.1. Node"},{"refs":[{"id":"ref-for-concept-node⑧"},{"id":"ref-for-concept-node⑨"},{"id":"ref-for-concept-node①⓪"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-node"},
+"2ef14d2e": {"dfnID":"2ef14d2e","dfnText":"nodes","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node"},{"id":"ref-for-concept-node①"}],"title":"3.3. Per-Document State"},{"refs":[{"id":"ref-for-concept-node②"},{"id":"ref-for-concept-node③"},{"id":"ref-for-concept-node④"},{"id":"ref-for-concept-node⑤"},{"id":"ref-for-concept-node⑥"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-concept-node⑦"},{"id":"ref-for-concept-node⑧"}],"title":"6.1.1. Node"},{"refs":[{"id":"ref-for-concept-node⑨"},{"id":"ref-for-concept-node①⓪"},{"id":"ref-for-concept-node①①"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-node"},
 "3349d69f": {"dfnID":"3349d69f","dfnText":"associated Document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-window"},{"id":"ref-for-concept-document-window①"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-concept-document-window②"}],"title":"6.1.2. Event dispatch"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
 "347e8fe9": {"dfnID":"347e8fe9","dfnText":"URL","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-url"}],"title":"5.2. Soft Navigation Algorithms"}],"url":"https://dom.spec.whatwg.org/#concept-document-url"},
 "35922c9d": {"dfnID":"35922c9d","dfnText":"interactionId","external":true,"refSections":[{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid"},{"id":"ref-for-dom-performanceeventtiming-interactionid①"},{"id":"ref-for-dom-performanceeventtiming-interactionid②"},{"id":"ref-for-dom-performanceeventtiming-interactionid③"},{"id":"ref-for-dom-performanceeventtiming-interactionid④"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid⑤"}],"title":"3.2. The InteractionContext struct"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid⑥"},{"id":"ref-for-dom-performanceeventtiming-interactionid⑦"},{"id":"ref-for-dom-performanceeventtiming-interactionid⑧"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-dom-performanceeventtiming-interactionid⑨"},{"id":"ref-for-dom-performanceeventtiming-interactionid①⓪"},{"id":"ref-for-dom-performanceeventtiming-interactionid①①"},{"id":"ref-for-dom-performanceeventtiming-interactionid①②"},{"id":"ref-for-dom-performanceeventtiming-interactionid①③"}],"title":"6.3. Event Timing integration"}],"url":"https://w3c.github.io/event-timing/#dom-performanceeventtiming-interactionid"},
@@ -2535,7 +2536,7 @@ let dfnPanelData = {
 "47f2a645": {"dfnID":"47f2a645","dfnText":"flush paint timings","external":true,"refSections":[{"refs":[{"id":"ref-for-flush-paint-timings"},{"id":"ref-for-flush-paint-timings①"}],"title":"6.4.3. Timing flush"}],"url":"https://w3c.github.io/paint-timing/#flush-paint-timings"},
 "4aeae300": {"dfnID":"4aeae300","dfnText":"replace data","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-cd-replace"}],"title":"6.1.1. Node"}],"url":"https://dom.spec.whatwg.org/#concept-cd-replace"},
 "5216e1a0": {"dfnID":"5216e1a0","dfnText":"node document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node-document"},{"id":"ref-for-concept-node-document①"},{"id":"ref-for-concept-node-document②"}],"title":"4.3. Interaction Contentful Paint Attribution"}],"url":"https://dom.spec.whatwg.org/#concept-node-document"},
-"597088f0": {"dfnID":"597088f0","dfnText":"Text","external":true,"refSections":[{"refs":[{"id":"ref-for-text"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-text①"}],"title":"6.1.1. Node"},{"refs":[{"id":"ref-for-text②"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#text"},
+"597088f0": {"dfnID":"597088f0","dfnText":"Text","external":true,"refSections":[{"refs":[{"id":"ref-for-text"},{"id":"ref-for-text①"}],"title":"4.3. Interaction Contentful Paint Attribution"},{"refs":[{"id":"ref-for-text②"}],"title":"6.1.1. Node"},{"refs":[{"id":"ref-for-text③"}],"title":"6.4.4. Helper algorithms"}],"url":"https://dom.spec.whatwg.org/#text"},
 "59bfea49": {"dfnID":"59bfea49","dfnText":"node insert","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-node-insert"}],"title":"6.1.1. Node"}],"url":"https://dom.spec.whatwg.org/#concept-node-insert"},
 "5c1d019b": {"dfnID":"5c1d019b","dfnText":"update document for history step application","external":true,"refSections":[{"refs":[{"id":"ref-for-update-document-for-history-step-application"}],"title":"6.2.1. History"}],"url":"https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application"},
 "5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"}],"title":"2. Performance Timeline Slicing"},{"refs":[{"id":"ref-for-window①"},{"id":"ref-for-window②"}],"title":"3.4. Infrastructure Algorithms"},{"refs":[{"id":"ref-for-window③"}],"title":"4.2. Interaction Contentful Paint Algorithms"},{"refs":[{"id":"ref-for-window④"}],"title":"5.2. Soft Navigation Algorithms"},{"refs":[{"id":"ref-for-window⑤"}],"title":"6.1.2. Event dispatch"},{"refs":[{"id":"ref-for-window⑥"},{"id":"ref-for-window⑦"}],"title":"6.3. Event Timing integration"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
