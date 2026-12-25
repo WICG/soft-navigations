@@ -569,7 +569,8 @@ Interaction Contentful Paint Attribution {#sec-interaction-contentful-paint-attr
       1. If |node| is a {{Text}} [=node=], then [=map/remove=] |document|'s
          [=document/marked node state=][|node|].
     1. Otherwise, [=map/remove=] |document|'s [=document/marked node state=][|node|].
-  1. If |inherited node state| is not null and |node| is [=timing-eligible=]:
+  1. If |inherited node state| is not null and (|node| is a {{Text}} [=node=] or |node| is an
+     [=element=] that is [=timing-eligible=]):
     1. Let |attribution element| be the result of [=getting the attribution element=] for |node|.
     1. Let |previous propagated state| be |document|'s
        [=document/propagated node state=][|attribution element|] [=map/with default=] null.
