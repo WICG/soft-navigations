@@ -691,17 +691,18 @@ conditions:
  * A contentful paint occurs that is attributed to the same [=InteractionContext=].
 
 <div algorithm>
-  To <dfn>process a same document commit</dfn> given a [=Document=] |document|, [=string=] |url|,
+  To <dfn>process a same document commit</dfn> given a [=Document=] |document|, a [=/URL=] |url|,
   and {{NavigationType}} |navigation type|:
 
-  1. If |url| is equal to |document|'s [=Document/url=], return.
+  1. If |url| [=url/equal|equals=] |document|'s [=Document/url=], return.
   1. Let |interaction context| be the result of [=getting the current interaction context=] given
      |document|.
   1. If |interaction context| is null, return.
   1. If |interaction context|'s [=InteractionContext/first URL value=] is null:
     1. Set |interaction context|'s [=InteractionContext/first URL update timestamp=] to the
        [=current high resolution time=] given |document|'s [=relevant global object=].
-    1. Set |interaction context|'s [=InteractionContext/first URL value=] to |url|.
+    1. Set |interaction context|'s [=InteractionContext/first URL value=] to |url|,
+       [=URL serializer|serialized=].
     1. Set |interaction context|'s [=InteractionContext/navigation type=] to |navigation type|.
   1. Set |document|'s [=document/active soft navigation candidate=] to |interaction context|.
   1. [=Evaluate soft navigation emission=] given |document|, |interaction context|, and null.
